@@ -1,0 +1,77 @@
+//
+// SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "P26NfcWallet",
+
+    srcs: ["src/main/java/**/*.kt"],
+    resource_dirs: ["src/main/res"],
+    manifest: "src/main/AndroidManifest.xml",
+
+    sdk_version: "system_current",
+    min_sdk_version: "current",
+    target_sdk_version: "current",
+    privileged: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    kotlincflags: ["-Xjvm-default=all"],
+
+    required: [
+        "privapp_whitelist_org.p26.nfcwallet",
+    ],
+
+    static_libs: [
+        "androidx.activity_activity-ktx",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core-ktx",
+        "androidx-constraintlayout_constraintlayout",
+        "androidx.fragment_fragment-ktx",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.recyclerview_recyclerview",
+        "com.google.android.material_material",
+        "kotlin-stdlib",
+        "kotlinx_coroutines",
+        "kotlinx_coroutines_android",
+    ],
+
+    optimize: {
+        enabled: false,
+    },
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.p26.nfcwallet",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "org.p26.nfcwallet.xml",
+    filename_from_src: true,
+}
+
+java_test_host {
+    name: "P26NfcWalletHostTests",
+
+    srcs: [
+        "src/main/java/org/p26/nfcwallet/util/HexUtils.kt",
+        "src/main/java/org/p26/nfcwallet/model/Models.kt",
+        "src/main/java/org/p26/nfcwallet/nfc/NciParamMapper.kt",
+        "src/test/java/**/*.kt",
+    ],
+
+    kotlincflags: ["-Xjvm-default=all"],
+
+    static_libs: [
+        "junit",
+        "kotlin-stdlib",
+    ],
+
+    test_suites: ["general-tests"],
+    test_options: {
+        unit_test: true,
+    },
+}

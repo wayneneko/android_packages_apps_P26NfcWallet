@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base BB10 Brushed Slate Gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/bg_header_bottom"
+                android:startColor="@color/bg_header_top"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Top 1dp Specular Bevel Line -->
+    <item android:gravity="top">
+        <shape android:shape="rectangle">
+            <size android:height="1dp" />
+            <solid android:color="@color/border_highlight_top" />
+        </shape>
+    </item>
+
+    <!-- Bottom 1dp Dark Etched Divider -->
+    <item android:gravity="bottom">
+        <shape android:shape="rectangle">
+            <size android:height="1dp" />
+            <solid android:color="#FF090B0F" />
+        </shape>
+    </item>
+</layer-list>

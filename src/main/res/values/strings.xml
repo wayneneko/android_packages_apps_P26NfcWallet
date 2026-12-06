@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Core Manifest & Service Labels -->
+    <string name="app_name">P26 Pass</string>
+    <string name="qs_tile_label">Access Card</string>
+    <string name="apdu_service_desc">P26 Custom Access Card HCE Service</string>
+    <string name="apdu_aid_group_desc">P26 Custom CPU Access Card AID</string>
+
+    <!-- Header & Live Status -->
+    <string name="status_ready_screen_off">Emulating · Screen-Off Ready</string>
+    <string name="status_paused_gpay">Paused · Google Pay Priority</string>
+    <string name="status_nfc_disabled">NFC Off · Tap to Enable</string>
+    <string name="status_nfc_unavailable">NFC Unavailable</string>
+    <string name="status_wallet_empty">Empty · Scan to Add Card</string>
+    <string name="status_apply_failed">NCI Sync Pending</string>
+
+    <string name="btn_yield_payment">⇄ Pay Mode</string>
+    <string name="btn_resume_access">▶ Resume</string>
+    <string name="btn_scan_enroll">＋ Scan</string>
+
+    <!-- Right Tactile Bevel Rail -->
+    <string name="rail_pause_title">Yield Pay</string>
+    <string name="rail_resume_title">Activate</string>
+    <string name="rail_pause_sub">[Space]</string>
+    <string name="rail_edit_title">Skin / APDU</string>
+    <string name="rail_edit_sub">[E] Edit</string>
+    <string name="rail_diag_title">Diagnose</string>
+    <string name="rail_diag_sub">[D] Probe</string>
+
+    <!-- Card Face & Empty State -->
+    <string name="card_empty_title">Wallet Empty</string>
+    <string name="card_empty_subtitle">Press [N] or tap [＋ Scan] to enroll an access card</string>
+    <string name="card_empty_hint">Supports 4/7/10-byte UID &amp; Custom ISO-DEP HCE</string>
+    <string name="card_paused_badge">PAUSED</string>
+    <string name="card_uid_label">UID (HEX)</string>
+    <string name="card_sak_atqa_fmt">SAK %1$02X · ATQA %2$s</string>
+    <string name="card_last_tap_never">Never tapped</string>
+    <string name="card_last_tap_fmt">Last tap %1$s</string>
+    <string name="card_time_today_fmt">Today %1$s</string>
+    <string name="card_time_yesterday_fmt">Yest %1$s</string>
+
+    <!-- Protocol Chips -->
+    <string name="proto_fixed_uid">Fixed UID Emulation</string>
+    <string name="proto_fixed_uid_7b">7-Byte Fixed UID</string>
+    <string name="proto_m1_uid_only">M1 UID-Only Mode</string>
+    <string name="proto_uid_plus_hce">UID + HCE APDU</string>
+    <string name="proto_iso_dep_uid">ISO-DEP Fixed UID</string>
+    <string name="proto_rid_08_conflict">0x08 Random RID Limit</string>
+
+    <!-- Categories -->
+    <string name="category_office_full">🏢 Office Campus</string>
+    <string name="category_community_full">🏠 Community Gate</string>
+    <string name="category_garage_full">🚗 Garage Barrier</string>
+    <string name="category_cpu_full">⚡ Custom ISO-DEP</string>
+    <string name="category_office_short">🏢 Office</string>
+    <string name="category_community_short">🏠 Home</string>
+    <string name="category_garage_short">🚗 Garage</string>
+    <string name="category_cpu_short">⚡ CPU</string>
+
+    <!-- Skins -->
+    <string name="skin_obsidian">Obsidian</string>
+    <string name="skin_titanium">Titanium</string>
+    <string name="skin_midnight">Midnight</string>
+    <string name="skin_emerald">Emerald</string>
+    <string name="skin_burgundy">Burgundy</string>
+
+    <!-- Dock & Footer -->
+    <string name="dock_section_label">Card Slots (Tap or press 1-9 / Alt+WERSDFZXC)</string>
+    <string name="dock_sticky_alt_active">⌨ ALT Sticky Active: Press W/E/R/S/D/F/Z/X/C for Slot 1-9</string>
+    <string name="dock_add_card_title">＋ Enroll Card</string>
+    <string name="dock_add_card_sub">[N] Scan / Manual</string>
+    <string name="feedback_rf_tap">✓ Reader RF Responded</string>
+    <string name="feedback_rf_preview">📡 RF Pulse Preview</string>
+    <string name="feedback_slot_switched">✓ Slot [%1$d] Activated: %2$s</string>
+    <string name="feedback_slot_empty">Slot [%1$d] empty · Press [N] to enroll</string>
+    <string name="feedback_paused_for_pay">⇄ Paused for Google Pay</string>
+    <string name="feedback_resumed_card">▶ Resumed: %1$s</string>
+    <string name="footer_kbd_hints">[1-9/Alt+WER..] Slot  [Space] Pay  [T] Pulse  [N] Scan  [D] Diag  [E] Edit</string>
+
+    <!-- Scan & Diagnostic Dialog -->
+    <string name="scan_title_enroll">Scan Access Card &amp; M1 Sector Probe</string>
+    <string name="scan_title_diagnose">NFC Tag Inspector &amp; Sector Diagnostic</string>
+    <string name="scan_btn_close">Close</string>
+    <string name="scan_waiting_prompt">Hold physical card against P26 upper back NFC zone…</string>
+    <string name="scan_waiting_sub">Auto-probes UID, ATQA, SAK, ISO-DEP ATS &amp; M1 Crypto-1 sectors</string>
+    <string name="scan_nfc_off_warning">NFC is turned off. Please enable NFC in system settings to scan tags.</string>
+    <string name="scan_no_nfc_manual_badge">No NFC hardware · Manual mode</string>
+    <string name="scan_no_nfc_hardware_warning">No NFC hardware · Switch to Manual mode to enroll cards.</string>
+    <string name="scan_toggle_manual_enter">⌨ Manual UID / HCE Create</string>
+    <string name="scan_toggle_back_to_nfc">📡 Back to NFC Tag Scan</string>
+    <string name="scan_btn_gen_uid">Random 4B</string>
+
+    <string name="verdict_plain_banner">🟢 Unencrypted IC Card · Full UID Emulation</string>
+    <string name="verdict_plain_detail">All %1$d sectors use factory default keys with no private encrypted payload. P26 can natively emulate this fixed UID with screen off.</string>
+    <string name="verdict_plain_ultralight_detail">Standard NFC-A tag without sector encryption. Fixed UID (%1$s) ready for screen-off emulation.</string>
+
+    <string name="verdict_m1_enc_banner_fmt">🟡 Encrypted Sector %1$s · Fixed UID Only</string>
+    <string name="verdict_m1_enc_detail_fmt">Detected private Crypto-1 keys or payload in sector(s) %1$s (of %2$d). Fixed UID %3$s extracted: works if reader checks UID only; readers requiring M1 sector auth will reject without eSE. Save and test once at gate.</string>
+
+    <string name="verdict_cpu_banner">🔵 ISO-DEP CPU Card · UID + Custom APDU</string>
+    <string name="verdict_cpu_detail">Type 4A ISO-DEP smart card detected. Emulates fixed UID directly, and supports custom SELECT AID &amp; response APDU in HCE settings.</string>
+
+    <string name="verdict_rid08_banner">🔴 0x08 Random Prefix Conflict · NCI Restricted</string>
+    <string name="verdict_rid08_detail">4-byte UID starting with 0x08 is reserved by ISO 14443-3 for dynamic random RID. NFC controller firmware treats 0x08XX.. as random rather than fixed UID.</string>
+
+    <string name="verdict_other_banner">🔵 NFC Tag Detected · Fixed UID Ready</string>
+    <string name="verdict_other_detail">Extracted tag UID and RF parameters. Save to test Listen-A fixed UID emulation on your reader.</string>
+
+    <string name="label_uid_short">UID</string>
+    <string name="label_atqa_short">ATQA</string>
+    <string name="label_sak_short">SAK</string>
+    <string name="label_tech_short">TECH</string>
+    <string name="label_card_name">Card Name</string>
+    <string name="hint_card_name">e.g. Tech Park Bldg A</string>
+    <string name="label_category">Category</string>
+    <string name="label_skin">Metallic Finish</string>
+    <string name="label_slot_assign_fmt">Slot [%1$d · %2$s]</string>
+    <string name="btn_save_and_activate">Save &amp; Activate</string>
+    <string name="default_scanned_card_name_fmt">Access Card %1$d</string>
+
+    <!-- Card Editor Dialog -->
+    <string name="editor_title_edit">Edit Metallic Card &amp; NCI / APDU</string>
+    <string name="editor_title_new">Create Custom Access / HCE Card</string>
+    <string name="label_slot_picker">Physical Key Slot (1-9 / Alt+Numpad)</string>
+    <string name="label_uid_input">UID (4 / 7 / 10 Bytes HEX)</string>
+    <string name="hint_uid_input">A4:9E:3B:12</string>
+    <string name="label_atqa_input">ATQA (2B HEX)</string>
+    <string name="hint_atqa_input">0400</string>
+    <string name="label_sak_input">SAK (1B HEX)</string>
+    <string name="hint_sak_input">08</string>
+    <string name="label_sak_compat">NCI LA_SEL_INFO (0x32) Mode</string>
+    <string name="sak_mode_auto">Auto (0x00)</string>
+    <string name="sak_mode_isodep">ISO-DEP (0x20)</string>
+    <string name="sak_mode_raw">Raw SAK</string>
+    <string name="label_hce_section">Optional Custom HCE APDU (Screen-Off CPU Reader)</string>
+    <string name="label_custom_aid">Custom SELECT AID (5-16B HEX)</string>
+    <string name="hint_custom_aid">F0503236444F4F52</string>
+    <string name="label_custom_resp">Custom Response APDU (HEX)</string>
+    <string name="hint_custom_resp">5032365F4F4B9000</string>
+    <string name="btn_delete_card">Delete</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save_apply">Save &amp; Apply</string>
+
+    <!-- Validation Errors -->
+    <string name="err_name_empty">Please enter a card name</string>
+    <string name="err_uid_invalid">UID must be 4, 7, or 10 valid hex bytes (e.g. A49E3B12)</string>
+    <string name="err_uid_rid08">4-byte UID starting with 08 conflicts with ISO 14443-3 random RID</string>
+    <string name="err_atqa_invalid">ATQA must be 2 hex bytes (4 hex chars, e.g. 0400)</string>
+    <string name="err_sak_invalid">SAK must be 1 hex byte (2 hex chars, e.g. 08 or 20)</string>
+    <string name="err_aid_invalid">AID must be 5..16 bytes (10..32 even hex chars)</string>
+    <string name="err_apdu_resp_invalid">Response APDU must be valid even-length hex (e.g. 9000)</string>
+
+    <!-- Delete Confirmation -->
+    <string name="delete_confirm_title">Delete Access Card?</string>
+    <string name="delete_confirm_msg_fmt">Remove \"[%1$d] %2$s\" from P26 Pass?</string>
+    <string name="delete_confirm_yes">Delete</string>
+
+    <!-- Card Detail & NCI Logs Dialog -->
+    <string name="detail_title">NCI Register Inspector &amp; Tap History</string>
+    <string name="detail_btn_edit">Edit Card</string>
+    <string name="detail_section_nci">ST21NFC Live NCI Config (/dev/st21nfc)</string>
+    <string name="detail_section_diag">Tag &amp; M1 Sector Diagnostic Summary</string>
+    <string name="detail_section_logs_fmt">Recent RF Tap Logs (Total: %1$d)</string>
+    <string name="detail_logs_empty">No RF tap events recorded yet. Hold phone near reader with screen on or off.</string>
+</resources>

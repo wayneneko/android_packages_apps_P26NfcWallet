@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Drop Shadow Behind Card -->
+    <path
+        android:fillColor="#55000000"
+        android:pathData="M29,38h50c3.31,0 6,2.69 6,6v26c0,3.31 -2.69,6 -6,6h-50c-3.31,0 -6,-2.69 -6,-6v-26c0,-3.31 2.69,-6 6,-6z" />
+
+    <!-- Obsidian-Gold Metallic Pass Card -->
+    <path android:pathData="M28,35h50c3.31,0 6,2.69 6,6v26c0,3.31 -2.69,6 -6,6h-50c-3.31,0 -6,-2.69 -6,-6v-26c0,-3.31 2.69,-6 6,-6z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="84"
+                android:endY="73"
+                android:startX="22"
+                android:startY="35"
+                android:type="linear">
+                <item
+                    android:color="#FF2D323C"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF15181E"
+                    android:offset="0.55" />
+                <item
+                    android:color="#FF2F2719"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Champagne Gold Metallic Card Border -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,35h50c3.31,0 6,2.69 6,6v26c0,3.31 -2.69,6 -6,6h-50c-3.31,0 -6,-2.69 -6,-6v-26c0,-3.31 2.69,-6 6,-6z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFD4AF37" />
+
+    <!-- Gold Foil Smart Chip -->
+    <path
+        android:fillColor="#FFFBBF24"
+        android:pathData="M31,45h9c1.1,0 2,0.9 2,2v6c0,1.1 -0.9,2 -2,2h-9c-1.1,0 -2,-0.9 -2,-2v-6c0,-1.1 0.9,-2 2,-2z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M29,50h13M35.5,45v10"
+        android:strokeWidth="0.9"
+        android:strokeColor="#8816181D" />
+
+    <!-- Embossed UID Foil Bars -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M30,63h22"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFDE68A"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M30,67.5h13"
+        android:strokeWidth="1.8"
+        android:strokeColor="#99FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Emerald & Gold Contactless RF Waves -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M65.5,48.5c2.2,2.4 2.2,6.2 0,8.6"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FF34D399"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M70,45c4.1,4.3 4.1,11.3 0,15.6"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FF34D399"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M74.5,41.5c6.0,6.2 6.0,16.4 0,22.6"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FFFBBF24"
+        android:strokeLineCap="round" />
+</vector>

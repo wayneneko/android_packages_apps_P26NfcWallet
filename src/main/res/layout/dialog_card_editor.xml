@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<view xmlns:android="http://schemas.android.com/apk/res/android"
+    class="org.p26.nfcwallet.ui.CardUiPalette$BoundedDialogLinearLayout"
+    android:id="@+id/editorDialogRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog_surface"
+    android:orientation="vertical">
+
+    <!-- Top BB10 Header -->
+    <LinearLayout
+        android:id="@+id/editorDialogHeader"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_bb10_header"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="10dp">
+
+        <TextView
+            android:id="@+id/tvEditorTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/editor_title_edit"
+            android:textColor="@color/text_primary"
+            android:textSize="12.8sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEditorSlotHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:singleLine="true"
+            android:textColor="@color/accent_gold_bright"
+            android:textSize="10.8sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Scrollable Form Body -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/editorScrollBody"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fadeScrollbars="false"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="11dp">
+
+            <!-- Card Name -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_card_name"
+                android:textColor="@color/text_muted"
+                android:textSize="10.2sp" />
+
+            <EditText
+                android:id="@+id/etEditorName"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="@string/hint_card_name"
+                android:imeOptions="actionNext"
+                android:inputType="text"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_dim"
+                android:textSize="12sp" />
+
+            <!-- Physical Slot 1..9 Selector -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="@string/label_slot_picker"
+                android:textColor="@color/text_muted"
+                android:textSize="10.2sp" />
+
+            <LinearLayout
+                android:id="@+id/editorSlotContainer"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal" />
+
+            <!-- Category Selector -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="@string/label_category"
+                android:textColor="@color/text_muted"
+                android:textSize="10.2sp" />
+
+            <LinearLayout
+                android:id="@+id/editorCategoryContainer"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal" />
+
+            <!-- 5 Metallic Skin Swatches -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="@string/label_skin"
+                android:textColor="@color/text_muted"
+                android:textSize="10.2sp" />
+
+            <LinearLayout
+                android:id="@+id/editorSkinContainer"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal" />
+
+            <!-- RF Params Row: UID + ATQA + SAK -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.8"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_uid_input"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10.2sp" />
+
+                    <EditText
+                        android:id="@+id/etEditorUid"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="3dp"
+                        android:background="@drawable/bg_input_field"
+                        android:fontFamily="monospace"
+                        android:hint="@string/hint_uid_input"
+                        android:imeOptions="actionNext"
+                        android:inputType="textNoSuggestions|textCapCharacters"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:singleLine="true"
+                        android:textColor="@color/accent_gold_bright"
+                        android:textColorHint="@color/text_dim"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="74dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_atqa_input"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10.2sp" />
+
+                    <EditText
+                        android:id="@+id/etEditorAtqa"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="3dp"
+                        android:background="@drawable/bg_input_field"
+                        android:fontFamily="monospace"
+                        android:hint="@string/hint_atqa_input"
+                        android:imeOptions="actionNext"
+                        android:inputType="textNoSuggestions|textCapCharacters"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_dim"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="58dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_sak_input"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10.2sp" />
+
+                    <EditText
+                        android:id="@+id/etEditorSak"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="3dp"
+                        android:background="@drawable/bg_input_field"
+                        android:fontFamily="monospace"
+                        android:hint="@string/hint_sak_input"
+                        android:imeOptions="actionNext"
+                        android:inputType="textNoSuggestions|textCapCharacters"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_dim"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- SakCompatMode Selector -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="@string/label_sak_compat"
+                android:textColor="@color/text_muted"
+                android:textSize="10.2sp" />
+
+            <LinearLayout
+                android:id="@+id/editorSakModeContainer"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal" />
+
+            <!-- Custom AID + Response APDU Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_panel_inset"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_hce_section"
+                    android:textColor="@color/accent_sky_bright"
+                    android:textSize="10.2sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_custom_aid"
+                            android:textColor="@color/text_muted"
+                            android:textSize="9.8sp" />
+
+                        <EditText
+                            android:id="@+id/etEditorCustomAid"
+                            android:layout_width="match_parent"
+                            android:layout_height="32dp"
+                            android:layout_marginTop="2dp"
+                            android:background="@drawable/bg_input_field"
+                            android:fontFamily="monospace"
+                            android:hint="@string/hint_custom_aid"
+                            android:imeOptions="actionNext"
+                            android:inputType="textNoSuggestions|textCapCharacters"
+                            android:paddingStart="7dp"
+                            android:paddingEnd="7dp"
+                            android:singleLine="true"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_dim"
+                            android:textSize="10.8sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_custom_resp"
+                            android:textColor="@color/text_muted"
+                            android:textSize="9.8sp" />
+
+                        <EditText
+                            android:id="@+id/etEditorCustomResp"
+                            android:layout_width="match_parent"
+                            android:layout_height="32dp"
+                            android:layout_marginTop="2dp"
+                            android:background="@drawable/bg_input_field"
+                            android:fontFamily="monospace"
+                            android:hint="@string/hint_custom_resp"
+                            android:imeOptions="actionDone"
+                            android:inputType="textNoSuggestions|textCapCharacters"
+                            android:paddingStart="7dp"
+                            android:paddingEnd="7dp"
+                            android:singleLine="true"
+                            android:textColor="@color/accent_emerald_soft"
+                            android:textColorHint="@color/text_dim"
+                            android:textSize="10.8sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEditorError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/accent_rose"
+                android:textSize="10.8sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_subtle" />
+
+    <!-- Bottom Sticky Action Bar -->
+    <LinearLayout
+        android:id="@+id/editorDialogFooter"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:background="#FF0F131A"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/btnEditorDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_bb10_bevel_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:singleLine="true"
+            android:text="@string/btn_delete_card"
+            android:textColor="@color/accent_rose"
+            android:textSize="11.2sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/btnEditorCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_bb10_bevel_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:singleLine="true"
+            android:text="@string/btn_cancel"
+            android:textColor="@color/text_secondary"
+            android:textSize="11.2sp" />
+
+        <TextView
+            android:id="@+id/btnEditorSave"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_bb10_bevel_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:singleLine="true"
+            android:text="@string/btn_save_apply"
+            android:textColor="@color/accent_emerald"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</view>

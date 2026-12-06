@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Window & BB10 Carbon Surfaces -->
+    <color name="bg_status_nav">#FF0C0E12</color>
+    <color name="bg_carbon_window">#FF101317</color>
+    <color name="bg_carbon_stage_well">#FF0C0F13</color>
+    <color name="bg_header_top">#FF232830</color>
+    <color name="bg_header_bottom">#FF171B21</color>
+    <color name="bg_bevel_top">#FF2A303A</color>
+    <color name="bg_bevel_bottom">#FF1D222A</color>
+    <color name="bg_bevel_focus_top">#FF343C4A</color>
+    <color name="bg_bevel_focus_bottom">#FF242B36</color>
+    <color name="bg_bevel_pressed_top">#FF161A21</color>
+    <color name="bg_bevel_pressed_bottom">#FF212630</color>
+    <color name="bg_dialog_surface_top">#FF1A1F28</color>
+    <color name="bg_dialog_surface_bottom">#FF12161D</color>
+    <color name="bg_panel_inset">#FF0D1016</color>
+    <color name="bg_footer_microbar">#FF0B0D11</color>
+
+    <!-- Borders & Highlights -->
+    <color name="border_subtle">#1FFFFFFF</color>
+    <color name="border_bevel">#2EFFFFFF</color>
+    <color name="border_highlight_top">#1AFFFFFF</color>
+    <color name="border_dialog">#FF2E3644</color>
+    <color name="border_focus_gold">#FFFBBF24</color>
+
+    <!-- Skeuomorphic Metallic Accents -->
+    <color name="accent_gold">#FFD4AF37</color>
+    <color name="accent_gold_bright">#FFFDE68A</color>
+    <color name="accent_amber">#FFFBBF24</color>
+    <color name="accent_amber_soft">#FFFCD34D</color>
+    <color name="accent_amber_bg">#33F59E0B</color>
+    <color name="accent_amber_border">#66FBBF24</color>
+
+    <color name="accent_emerald">#FF34D399</color>
+    <color name="accent_emerald_strong">#FF059669</color>
+    <color name="accent_emerald_soft">#FFA7F3D0</color>
+    <color name="accent_emerald_bg">#2E10B981</color>
+    <color name="accent_emerald_border">#6634D399</color>
+
+    <color name="accent_sky">#FF38BDF8</color>
+    <color name="accent_sky_bright">#FF7DD3FC</color>
+    <color name="accent_sky_bg">#2E0EA5E9</color>
+    <color name="accent_sky_border">#6638BDF8</color>
+
+    <color name="accent_rose">#FFFB7185</color>
+    <color name="accent_rose_soft">#FFFECDD3</color>
+    <color name="accent_rose_bg">#33F43F5E</color>
+    <color name="accent_rose_border">#66FB7185</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#FFF3F4F6</color>
+    <color name="text_secondary">#FFD1D5DB</color>
+    <color name="text_muted">#FF9CA3AF</color>
+    <color name="text_dim">#FF6B7280</color>
+</resources>
