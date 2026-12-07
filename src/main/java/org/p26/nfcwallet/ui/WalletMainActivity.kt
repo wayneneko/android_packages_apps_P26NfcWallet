@@ -6,7 +6,7 @@
 package org.p26.nfcwallet.ui
 
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
 import android.nfc.NfcAdapter
 import android.os.Bundle
 import android.os.Handler
@@ -19,7 +19,6 @@ import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -32,7 +31,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,11 +43,10 @@ import org.p26.nfcwallet.data.CardRepository
 import org.p26.nfcwallet.model.DoorCard
 import org.p26.nfcwallet.model.EmulationStatus
 import org.p26.nfcwallet.nfc.NfcEmulationController
-import org.p26.nfcwallet.ui.views.SkeuomorphicCardView
 
 /**
- * 1:1 Square Main Activity (`498dp x 498dp` BB10 Skeuomorphic Pass Stage)
- * with Zinwa P26 30-Key Passport Keyboard & Capacitive Touchpad Engine.
+ * Clean native Material 3 / LineageOS-style Access Card Wallet Activity for Zinwa P26's
+ * `498dp x 498dp` 1:1 square display, with invisible P26 30-key physical keyboard shortcuts.
  */
 class WalletMainActivity : AppCompatActivity() {
 
@@ -58,28 +59,26 @@ class WalletMainActivity : AppCompatActivity() {
     private lateinit var controller: NfcEmulationController
 
     private lateinit var systemRoot: View
-    private lateinit var headerStatusContainer: View
-    private lateinit var viewStatusDot: View
-    private lateinit var tvLiveStatus: TextView
-    private lateinit var btnHeaderPause: TextView
-    private lateinit var btnHeaderScan: TextView
+    private lateinit var btnHeaderDiagnose: MaterialButton
+    private lateinit var btnHeaderScan: MaterialButton
 
-    private lateinit var activeCardView: SkeuomorphicCardView
-    private lateinit var btnRailToggle: LinearLayout
-    private lateinit var tvRailToggleTitle: TextView
-    private lateinit var btnRailEdit: LinearLayout
-    private lateinit var btnRailDiagnose: LinearLayout
+    private lateinit var cardMasterSwitch: MaterialCardView
+    private lateinit var tvMasterTitle: TextView
+    private lateinit var tvMasterSubtitle: TextView
+    private lateinit var switchMasterEmulation: MaterialSwitch
 
-    private lateinit var tvDockLabel: TextView
-    private lateinit var tvTapFeedback: TextView
-    private lateinit var rvCardDock: RecyclerView
-    private lateinit var dockAdapter: CardDockAdapter
+    private lateinit var tvSectionHeader: TextView
+    private lateinit var rvCardList: RecyclerView
+    private lateinit var layoutEmptyState: View
+    private lateinit var btnEmptyAddCard: MaterialButton
+    private lateinit var cardAdapter: DoorCardListAdapter
 
     // Live UI state snapshot
     private var currentCards: List<DoorCard> = emptyList()
     private var currentActiveCardId: Long? = null
     private var currentIsPaused: Boolean = false
     private var currentEmulationStatus: EmulationStatus? = null
+    private var transientSubtitleMessage: String? = null
 
     // P26 Passport Sticky-Alt & Keyboard Engine State
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -90,11 +89,12 @@ class WalletMainActivity : AppCompatActivity() {
 
     private val clearStickyAltRunnable = Runnable {
         stickyAltUntilMs = 0L
-        refreshDockHeaderLabel()
+        renderWalletState()
     }
 
     private val hideFeedbackRunnable = Runnable {
-        tvTapFeedback.animate().alpha(0f).setDuration(240L).start()
+        transientSubtitleMessage = null
+        renderWalletState()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,7 +119,6 @@ class WalletMainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         controller.setUiForegroundActive(true)
-        // Re-sync NFC status whenever returning from system settings or screen lock
         if (!hasOpenDialog()) {
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) {
@@ -152,36 +151,37 @@ class WalletMainActivity : AppCompatActivity() {
 
     private fun bindViews() {
         systemRoot = findViewById(R.id.walletSystemRoot)
-        headerStatusContainer = findViewById(R.id.headerStatusContainer)
-        viewStatusDot = findViewById(R.id.viewStatusDot)
-        tvLiveStatus = findViewById(R.id.tvLiveStatus)
-        btnHeaderPause = findViewById(R.id.btnHeaderPause)
+        btnHeaderDiagnose = findViewById(R.id.btnHeaderDiagnose)
         btnHeaderScan = findViewById(R.id.btnHeaderScan)
 
-        activeCardView = findViewById(R.id.activeCardView)
-        btnRailToggle = findViewById(R.id.btnRailToggle)
-        tvRailToggleTitle = findViewById(R.id.tvRailToggleTitle)
-        btnRailEdit = findViewById(R.id.btnRailEdit)
-        btnRailDiagnose = findViewById(R.id.btnRailDiagnose)
+        cardMasterSwitch = findViewById(R.id.cardMasterSwitch)
+        tvMasterTitle = findViewById(R.id.tvMasterTitle)
+        tvMasterSubtitle = findViewById(R.id.tvMasterSubtitle)
+        switchMasterEmulation = findViewById(R.id.switchMasterEmulation)
 
-        tvDockLabel = findViewById(R.id.tvDockLabel)
-        tvTapFeedback = findViewById(R.id.tvTapFeedback)
-        rvCardDock = findViewById(R.id.rvCardDock)
+        tvSectionHeader = findViewById(R.id.tvSectionHeader)
+        rvCardList = findViewById(R.id.rvCardList)
+        layoutEmptyState = findViewById(R.id.layoutEmptyState)
+        btnEmptyAddCard = findViewById(R.id.btnEmptyAddCard)
 
-        dockAdapter = CardDockAdapter(
+        cardAdapter = DoorCardListAdapter(
             onCardClicked = { card -> activateCardProfile(card, showFeedback = true) },
             onCardLongClicked = { card -> openEditorDialog(card.id) },
-            onAddTileClicked = { openScanDialog(diagnosticOnly = false) },
+            onLogsClicked = { card -> openDetailLogsDialog(card.id) },
+            onEditClicked = { card -> openEditorDialog(card.id) },
         )
-        rvCardDock.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
-        rvCardDock.adapter = dockAdapter
-        rvCardDock.itemAnimator = null
+        rvCardList.layoutManager = LinearLayoutManager(this, RecyclerView.VERTICAL, false)
+        rvCardList.adapter = cardAdapter
+        rvCardList.itemAnimator = null
     }
 
     private fun setupEdgeToEdgeInsets() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val isNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = !isNightMode
+            isAppearanceLightNavigationBars = !isNightMode
         }
         ViewCompat.setOnApplyWindowInsetsListener(systemRoot) { view, windowInsets ->
             val insets = windowInsets.getInsets(
@@ -193,61 +193,32 @@ class WalletMainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        headerStatusContainer.setOnClickListener {
-            val hasNfcHardware = NfcAdapter.getDefaultAdapter(applicationContext) != null
-            val status = currentEmulationStatus
-            if (hasNfcHardware && status != null && !status.isNfcEnabled) {
-                runCatching {
-                    startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
-                }
-            }
-        }
-
-        btnHeaderPause.setOnClickListener {
-            togglePauseForPayment()
+        btnHeaderDiagnose.setOnClickListener {
+            openScanDialog(diagnosticOnly = true)
         }
 
         btnHeaderScan.setOnClickListener {
             openScanDialog(diagnosticOnly = false)
         }
 
-        activeCardView.onRfPreviewClickListener = {
-            triggerRfPulsePreview()
+        btnEmptyAddCard.setOnClickListener {
+            openScanDialog(diagnosticOnly = false)
         }
 
-        activeCardView.setOnClickListener {
-            val active = resolveActiveCard()
-            if (active != null) {
-                openDetailLogsDialog(active.id)
-            } else {
-                openScanDialog(diagnosticOnly = false)
+        cardMasterSwitch.setOnClickListener {
+            val hasNfcHardware = NfcAdapter.getDefaultAdapter(applicationContext) != null
+            val status = currentEmulationStatus
+            if (hasNfcHardware && status != null && !status.isNfcEnabled) {
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
+                }
+                return@setOnClickListener
             }
-        }
-
-        activeCardView.setOnLongClickListener {
-            val active = resolveActiveCard()
-            if (active != null) {
-                openEditorDialog(active.id)
-                true
-            } else {
-                false
-            }
-        }
-
-        btnRailToggle.setOnClickListener {
             if (currentCards.isEmpty()) {
                 openScanDialog(diagnosticOnly = false)
-            } else {
-                togglePauseForPayment()
+                return@setOnClickListener
             }
-        }
-
-        btnRailEdit.setOnClickListener {
-            openEditorForActiveOrNew()
-        }
-
-        btnRailDiagnose.setOnClickListener {
-            openScanDialog(diagnosticOnly = true)
+            togglePauseForPayment()
         }
     }
 
@@ -280,7 +251,6 @@ class WalletMainActivity : AppCompatActivity() {
                 }
                 launch {
                     controller.rfPulseEvents.collect {
-                        activeCardView.triggerRfPulse()
                         showInlineFeedback(getString(R.string.feedback_rf_tap))
                     }
                 }
@@ -304,73 +274,131 @@ class WalletMainActivity : AppCompatActivity() {
         val nfcEnabled = hasNfcHardware && (status?.isNfcEnabled ?: true)
         val paused = currentIsPaused || (status?.isPausedForPayment == true)
 
-        activeCardView.bindCard(activeCard, paused)
-        dockAdapter.submitState(currentCards, effectiveActiveId, paused)
+        // List vs Empty state
+        if (currentCards.isEmpty()) {
+            tvSectionHeader.visibility = View.GONE
+            rvCardList.visibility = View.GONE
+            layoutEmptyState.visibility = View.VISIBLE
+        } else {
+            tvSectionHeader.visibility = View.VISIBLE
+            tvSectionHeader.text = getString(R.string.section_cards_count_fmt, currentCards.size)
+            rvCardList.visibility = View.VISIBLE
+            layoutEmptyState.visibility = View.GONE
+        }
+        cardAdapter.submitState(currentCards, effectiveActiveId, paused)
 
-        headerStatusContainer.isClickable = hasNfcHardware && !nfcEnabled
-        headerStatusContainer.isFocusable = hasNfcHardware && !nfcEnabled
+        // Master Switch Banner state & theme colors
+        val primaryContainer = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorPrimaryContainer,
+        )
+        val onPrimaryContainer = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorOnPrimaryContainer,
+        )
+        val surfaceContainerHigh = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorSurfaceContainerHigh,
+        )
+        val onSurface = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorOnSurface,
+        )
+        val onSurfaceVariant = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorOnSurfaceVariant,
+        )
+        val errorContainer = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorErrorContainer,
+        )
+        val onErrorContainer = CardUiPalette.themeColor(
+            cardMasterSwitch,
+            com.google.android.material.R.attr.colorOnErrorContainer,
+        )
 
-        // Status Dot & Header Subtitle
-        val dotColor: Int
-        val statusText: String
-        val statusTextColor: Int
+        val bgColor: Int
+        val titleColor: Int
+        val subColor: Int
+        val titleText: String
+        val defaultSubtitle: String
+        val switchChecked: Boolean
+        val switchEnabled: Boolean
 
         when {
             !hasNfcHardware -> {
-                dotColor = if (paused) 0xFFFBBF24.toInt() else 0xFF9CA3AF.toInt()
-                statusText = if (paused) {
-                    getString(R.string.status_paused_gpay)
+                bgColor = surfaceContainerHigh
+                titleColor = onSurface
+                subColor = onSurfaceVariant
+                titleText = if (paused) {
+                    getString(R.string.master_title_paused)
                 } else {
-                    status?.statusMessage?.takeIf { it.isNotBlank() }
-                        ?: getString(R.string.status_nfc_unavailable)
+                    getString(R.string.master_title_no_hw)
                 }
-                statusTextColor = getColor(if (paused) R.color.accent_amber else R.color.text_muted)
+                defaultSubtitle = if (paused) {
+                    getString(R.string.master_sub_paused)
+                } else {
+                    getString(R.string.master_sub_no_hw)
+                }
+                switchChecked = !paused && activeCard != null
+                switchEnabled = activeCard != null
             }
             !nfcEnabled -> {
-                dotColor = 0xFFFB7185.toInt()
-                statusText = getString(R.string.status_nfc_disabled)
-                statusTextColor = getColor(R.color.accent_rose)
+                bgColor = errorContainer
+                titleColor = onErrorContainer
+                subColor = onErrorContainer
+                titleText = getString(R.string.master_title_nfc_off)
+                defaultSubtitle = getString(R.string.master_sub_nfc_off)
+                switchChecked = false
+                switchEnabled = false
             }
             activeCard == null -> {
-                dotColor = 0xFF9CA3AF.toInt()
-                statusText = getString(R.string.status_wallet_empty)
-                statusTextColor = getColor(R.color.text_muted)
+                bgColor = surfaceContainerHigh
+                titleColor = onSurface
+                subColor = onSurfaceVariant
+                titleText = getString(R.string.master_title_empty)
+                defaultSubtitle = getString(R.string.master_sub_empty)
+                switchChecked = false
+                switchEnabled = false
             }
             paused -> {
-                dotColor = 0xFFFBBF24.toInt()
-                statusText = getString(R.string.status_paused_gpay)
-                statusTextColor = getColor(R.color.accent_amber)
+                bgColor = surfaceContainerHigh
+                titleColor = onSurface
+                subColor = onSurfaceVariant
+                titleText = getString(R.string.master_title_paused)
+                defaultSubtitle = getString(R.string.master_sub_paused)
+                switchChecked = false
+                switchEnabled = true
             }
             else -> {
-                dotColor = 0xFF34D399.toInt()
-                statusText = getString(R.string.status_ready_screen_off)
-                statusTextColor = getColor(R.color.accent_emerald)
+                bgColor = primaryContainer
+                titleColor = onPrimaryContainer
+                subColor = onPrimaryContainer
+                titleText = getString(R.string.master_title_active)
+                defaultSubtitle = getString(R.string.master_sub_active_fmt, activeCard.name)
+                switchChecked = true
+                switchEnabled = true
             }
         }
 
-        viewStatusDot.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(dotColor)
+        val activeStickyAlt = SystemClock.uptimeMillis() < stickyAltUntilMs
+        val effectiveSubtitle = when {
+            activeStickyAlt -> getString(R.string.dock_sticky_alt_active)
+            !transientSubtitleMessage.isNullOrBlank() -> transientSubtitleMessage!!
+            else -> defaultSubtitle
         }
-        tvLiveStatus.text = statusText
-        tvLiveStatus.setTextColor(statusTextColor)
 
-        // Header & Rail Pause/Resume Buttons
-        if (paused) {
-            btnHeaderPause.text = getString(R.string.btn_resume_access)
-            btnHeaderPause.setTextColor(getColor(R.color.accent_emerald))
-            tvRailToggleTitle.text = getString(R.string.rail_resume_title)
-            tvRailToggleTitle.setTextColor(getColor(R.color.accent_emerald))
-        } else {
-            btnHeaderPause.text = getString(R.string.btn_yield_payment)
-            btnHeaderPause.setTextColor(getColor(R.color.accent_amber_soft))
-            tvRailToggleTitle.text = getString(R.string.rail_pause_title)
-            tvRailToggleTitle.setTextColor(getColor(R.color.accent_amber_soft))
-        }
+        cardMasterSwitch.setCardBackgroundColor(bgColor)
+        tvMasterTitle.text = titleText
+        tvMasterTitle.setTextColor(titleColor)
+        tvMasterSubtitle.text = effectiveSubtitle
+        tvMasterSubtitle.setTextColor(subColor)
+        switchMasterEmulation.isEnabled = switchEnabled
+        switchMasterEmulation.isChecked = switchChecked
     }
 
     // =========================================================================
-    // Zinwa P26 30-Key Passport Physical Keyboard & Capacitive Touchpad Engine
+    // Zinwa P26 30-Key Passport Physical Keyboard Shortcuts (Kept Invisibly)
     // =========================================================================
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -380,7 +408,6 @@ class WalletMainActivity : AppCompatActivity() {
 
         val keyCode = event.keyCode
 
-        // Consume matching ACTION_UP for shortcut keys handled on ACTION_DOWN
         if (event.action == KeyEvent.ACTION_UP && keyCode == consumedDownKeyCode) {
             consumedDownKeyCode = KeyEvent.KEYCODE_UNKNOWN
             return true
@@ -451,7 +478,6 @@ class WalletMainActivity : AppCompatActivity() {
             }
         }
 
-        // Also support KCM-translated unicode digit '1'..'9'
         val uniChar = event.unicodeChar
         if (uniChar in '1'.code..'9'.code) {
             if (event.repeatCount == 0) {
@@ -461,31 +487,9 @@ class WalletMainActivity : AppCompatActivity() {
             return true
         }
 
-        // 3. Single-key BB10 shortcuts (when Alt is NOT active)
+        // 3. Single-key shortcuts (when Alt is NOT active)
         if (!isAltActive) {
             when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> {
-                    val focused = currentFocus
-                    if ((focused == null || focused.id == R.id.activeCardView) && currentCards.isNotEmpty()) {
-                        if (event.repeatCount == 0) {
-                            switchRelativeCard(-1)
-                        }
-                        consumedDownKeyCode = keyCode
-                        return true
-                    }
-                }
-
-                KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    val focused = currentFocus
-                    if ((focused == null || focused.id == R.id.activeCardView) && currentCards.isNotEmpty()) {
-                        if (event.repeatCount == 0) {
-                            switchRelativeCard(+1)
-                        }
-                        consumedDownKeyCode = keyCode
-                        return true
-                    }
-                }
-
                 KeyEvent.KEYCODE_J -> {
                     if (event.repeatCount == 0) {
                         switchRelativeCard(-1)
@@ -497,14 +501,6 @@ class WalletMainActivity : AppCompatActivity() {
                 KeyEvent.KEYCODE_K -> {
                     if (event.repeatCount == 0) {
                         switchRelativeCard(+1)
-                    }
-                    consumedDownKeyCode = keyCode
-                    return true
-                }
-
-                KeyEvent.KEYCODE_T -> {
-                    if (event.repeatCount == 0) {
-                        triggerRfPulsePreview()
                     }
                     consumedDownKeyCode = keyCode
                     return true
@@ -555,27 +551,6 @@ class WalletMainActivity : AppCompatActivity() {
                     return true
                 }
 
-                KeyEvent.KEYCODE_ENTER,
-                KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                    val focused = currentFocus
-                    val isSecondaryButtonFocused = focused != null &&
-                        focused.id != R.id.activeCardView &&
-                        focused.isClickable
-                    if (isSecondaryButtonFocused) {
-                        return super.dispatchKeyEvent(event)
-                    }
-                    if (event.repeatCount == 0) {
-                        val active = resolveActiveCard()
-                        if (active != null) {
-                            openDetailLogsDialog(active.id)
-                        } else {
-                            openScanDialog(diagnosticOnly = false)
-                        }
-                    }
-                    consumedDownKeyCode = keyCode
-                    return true
-                }
-
                 KeyEvent.KEYCODE_DEL,
                 KeyEvent.KEYCODE_FORWARD_DEL -> {
                     if (event.repeatCount == 0) {
@@ -594,24 +569,13 @@ class WalletMainActivity : AppCompatActivity() {
         stickyAltUntilMs = SystemClock.uptimeMillis() + STICKY_ALT_DURATION_MS
         mainHandler.removeCallbacks(clearStickyAltRunnable)
         mainHandler.postDelayed(clearStickyAltRunnable, STICKY_ALT_DURATION_MS)
-        refreshDockHeaderLabel()
+        renderWalletState()
     }
 
     private fun clearStickyAlt() {
         stickyAltUntilMs = 0L
         mainHandler.removeCallbacks(clearStickyAltRunnable)
-        refreshDockHeaderLabel()
-    }
-
-    private fun refreshDockHeaderLabel() {
-        val activeSticky = SystemClock.uptimeMillis() < stickyAltUntilMs
-        if (activeSticky) {
-            tvDockLabel.text = getString(R.string.dock_sticky_alt_active)
-            tvDockLabel.setTextColor(getColor(R.color.accent_amber))
-        } else {
-            tvDockLabel.text = getString(R.string.dock_section_label)
-            tvDockLabel.setTextColor(getColor(R.color.text_muted))
-        }
+        renderWalletState()
     }
 
     // =========================================================================
@@ -627,7 +591,7 @@ class WalletMainActivity : AppCompatActivity() {
         activateCardProfile(target, showFeedback = true)
         val index = currentCards.indexOfFirst { it.id == target.id }
         if (index >= 0) {
-            rvCardDock.smoothScrollToPosition(index)
+            rvCardList.smoothScrollToPosition(index)
         }
     }
 
@@ -638,7 +602,7 @@ class WalletMainActivity : AppCompatActivity() {
         val nextIdx = (curIdx + delta + currentCards.size) % currentCards.size
         val nextCard = currentCards[nextIdx]
         activateCardProfile(nextCard, showFeedback = true)
-        rvCardDock.smoothScrollToPosition(nextIdx)
+        rvCardList.smoothScrollToPosition(nextIdx)
     }
 
     private fun activateCardProfile(card: DoorCard, showFeedback: Boolean) {
@@ -688,9 +652,8 @@ class WalletMainActivity : AppCompatActivity() {
 
     private fun showInlineFeedback(message: String) {
         mainHandler.removeCallbacks(hideFeedbackRunnable)
-        tvTapFeedback.text = message
-        tvTapFeedback.animate().cancel()
-        tvTapFeedback.alpha = 1f
+        transientSubtitleMessage = message
+        renderWalletState()
         mainHandler.postDelayed(hideFeedbackRunnable, TAP_FEEDBACK_VISIBLE_MS)
     }
 
@@ -700,12 +663,6 @@ class WalletMainActivity : AppCompatActivity() {
             val vibrator: Vibrator? = vm?.defaultVibrator ?: getSystemService(Vibrator::class.java)
             vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
         }
-    }
-
-    private fun triggerRfPulsePreview() {
-        activeCardView.triggerRfPulse()
-        performTactileTick()
-        showInlineFeedback(getString(R.string.feedback_rf_preview))
     }
 
     private fun hasOpenDialog(): Boolean =

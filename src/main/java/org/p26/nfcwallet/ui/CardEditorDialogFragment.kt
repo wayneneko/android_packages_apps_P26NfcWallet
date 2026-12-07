@@ -35,9 +35,7 @@ import java.security.SecureRandom
 import java.util.Locale
 
 /**
- * Compact 1:1 square-friendly editor for existing or manually created [DoorCard] profiles:
- * Name, Slot `1..9`, Category, 5 [CardSkin] swatches, `UID`, `ATQA`, `SAK`,
- * [SakCompatMode] (`Auto 0x00` / `ISO-DEP 0x20` / `Raw SAK`), and Custom HCE `AID` / `APDU`.
+ * Clean Material 3 editor for existing or manually created [DoorCard] profiles.
  */
 class CardEditorDialogFragment : DialogFragment() {
 
@@ -62,7 +60,6 @@ class CardEditorDialogFragment : DialogFragment() {
     private lateinit var etName: EditText
     private lateinit var slotContainer: LinearLayout
     private lateinit var categoryContainer: LinearLayout
-    private lateinit var skinContainer: LinearLayout
     private lateinit var etUid: EditText
     private lateinit var etAtqa: EditText
     private lateinit var etSak: EditText
@@ -80,12 +77,10 @@ class CardEditorDialogFragment : DialogFragment() {
 
     private var selectedSlot: Int = 1
     private var selectedCategory: CardCategory = CardCategory.OFFICE
-    private var selectedSkin: CardSkin = CardSkin.OBSIDIAN_GOLD
     private var selectedSakMode: SakCompatMode = SakCompatMode.AUTO
 
     private val slotButtons = mutableMapOf<Int, TextView>()
     private val categoryButtons = mutableMapOf<CardCategory, TextView>()
-    private val skinButtons = mutableMapOf<CardSkin, TextView>()
     private val sakModeButtons = mutableMapOf<SakCompatMode, TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +95,7 @@ class CardEditorDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
+            @Suppress("DEPRECATION")
             window?.setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
                     WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
@@ -132,7 +128,6 @@ class CardEditorDialogFragment : DialogFragment() {
         etName = root.findViewById(R.id.etEditorName)
         slotContainer = root.findViewById(R.id.editorSlotContainer)
         categoryContainer = root.findViewById(R.id.editorCategoryContainer)
-        skinContainer = root.findViewById(R.id.editorSkinContainer)
         etUid = root.findViewById(R.id.etEditorUid)
         etAtqa = root.findViewById(R.id.etEditorAtqa)
         etSak = root.findViewById(R.id.etEditorSak)
@@ -149,20 +144,18 @@ class CardEditorDialogFragment : DialogFragment() {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
 
-        // 1..9 Slot Keycaps
+        // 1..9 Slot Pills
         slotContainer.removeAllViews()
         slotButtons.clear()
         for (slot in 1..9) {
             val btn = TextView(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (slot > 1) marginStart = (3.5f * density).toInt()
+                    if (slot > 1) marginStart = (4f * density).toInt()
                 }
                 gravity = Gravity.CENTER
                 isSingleLine = true
-                textSize = 10.5f
-                typeface = android.graphics.Typeface.MONOSPACE
+                textSize = 12f
                 text = "$slot"
-                background = ctx.getDrawable(R.drawable.bg_bb10_bevel_btn)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -180,13 +173,12 @@ class CardEditorDialogFragment : DialogFragment() {
         CardCategory.entries.forEachIndexed { idx, cat ->
             val btn = TextView(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = (5f * density).toInt()
+                    if (idx > 0) marginStart = (6f * density).toInt()
                 }
                 gravity = Gravity.CENTER
                 isSingleLine = true
-                textSize = 10.5f
+                textSize = 12f
                 text = CardUiPalette.categoryShortLabel(ctx, cat)
-                background = ctx.getDrawable(R.drawable.bg_bb10_bevel_btn)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -196,31 +188,6 @@ class CardEditorDialogFragment : DialogFragment() {
             }
             categoryButtons[cat] = btn
             categoryContainer.addView(btn)
-        }
-
-        // 5 Metallic Skins
-        skinContainer.removeAllViews()
-        skinButtons.clear()
-        CardSkin.entries.forEachIndexed { idx, skin ->
-            val spec = CardUiPalette.specFor(skin)
-            val btn = TextView(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = (5f * density).toInt()
-                }
-                gravity = Gravity.CENTER
-                isSingleLine = true
-                textSize = 10.2f
-                text = CardUiPalette.skinName(ctx, skin)
-                setTextColor(spec.swatchTextColor)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    selectedSkin = skin
-                    refreshAllSelections()
-                }
-            }
-            skinButtons[skin] = btn
-            skinContainer.addView(btn)
         }
 
         // 3 SakCompatMode options
@@ -234,14 +201,12 @@ class CardEditorDialogFragment : DialogFragment() {
         modes.forEachIndexed { idx, (mode, label) ->
             val btn = TextView(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = (5f * density).toInt()
+                    if (idx > 0) marginStart = (6f * density).toInt()
                 }
                 gravity = Gravity.CENTER
                 isSingleLine = true
-                textSize = 10.2f
-                typeface = android.graphics.Typeface.MONOSPACE
+                textSize = 11.5f
                 text = label
-                background = ctx.getDrawable(R.drawable.bg_bb10_bevel_btn)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -257,42 +222,17 @@ class CardEditorDialogFragment : DialogFragment() {
     }
 
     private fun refreshAllSelections() {
-        val ctx = requireContext()
-
         slotButtons.forEach { (slot, btn) ->
-            val active = slot == selectedSlot
-            btn.isSelected = active
-            btn.setTextColor(
-                ctx.getColor(if (active) R.color.accent_gold_bright else R.color.text_secondary)
-            )
+            CardUiPalette.styleSelectablePill(btn, selected = (slot == selectedSlot), cornerDp = 9f)
         }
         tvSlotHint.text = CardUiPalette.slotBadgeText(selectedSlot, includeAltPrefix = true)
 
         categoryButtons.forEach { (cat, btn) ->
-            val active = cat == selectedCategory
-            btn.isSelected = active
-            btn.setTextColor(
-                ctx.getColor(if (active) R.color.accent_emerald_soft else R.color.text_secondary)
-            )
-        }
-
-        skinButtons.forEach { (skin, btn) ->
-            val active = skin == selectedSkin
-            btn.background = CardUiPalette.createMetallicDrawable(
-                context = ctx,
-                skin = skin,
-                cornerDp = 7f,
-                isSelected = active,
-            )
-            btn.alpha = if (active) 1f else 0.78f
+            CardUiPalette.styleSelectablePill(btn, selected = (cat == selectedCategory), cornerDp = 10f)
         }
 
         sakModeButtons.forEach { (mode, btn) ->
-            val active = mode == selectedSakMode
-            btn.isSelected = active
-            btn.setTextColor(
-                ctx.getColor(if (active) R.color.accent_emerald_soft else R.color.text_secondary)
-            )
+            CardUiPalette.styleSelectablePill(btn, selected = (mode == selectedSakMode), cornerDp = 10f)
         }
     }
 
@@ -316,7 +256,6 @@ class CardEditorDialogFragment : DialogFragment() {
                 etName.setText(card.name)
                 selectedSlot = card.slotNumber.coerceIn(1, 9)
                 selectedCategory = card.category
-                selectedSkin = card.skin
                 selectedSakMode = card.sakCompatMode
 
                 val displayUid = try {
@@ -448,7 +387,6 @@ class CardEditorDialogFragment : DialogFragment() {
                 slotNumber = selectedSlot,
                 name = name,
                 category = selectedCategory,
-                skin = selectedSkin,
                 uidHex = cleanUid,
                 atqaHex = cleanAtqa,
                 sakByte = sakByte,
@@ -463,7 +401,7 @@ class CardEditorDialogFragment : DialogFragment() {
                 slotNumber = selectedSlot,
                 name = name,
                 category = selectedCategory,
-                skin = selectedSkin,
+                skin = CardSkin.OBSIDIAN_GOLD,
                 uidHex = cleanUid,
                 atqaHex = cleanAtqa,
                 sakByte = sakByte,

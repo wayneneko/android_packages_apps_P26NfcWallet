@@ -7,7 +7,6 @@ package org.p26.nfcwallet.ui
 
 import android.app.Dialog
 import android.content.DialogInterface
-import android.graphics.drawable.GradientDrawable
 import android.nfc.NfcAdapter
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -44,7 +43,7 @@ import java.security.SecureRandom
 import java.util.Locale
 
 /**
- * Compact 1:1 square-friendly NFC Tag Scanner, M1 Crypto-1 Sector Diagnostic Inspector,
+ * Clean Material 3 NFC Tag Scanner, M1 Crypto-1 Sector Diagnostic Inspector,
  * and Manual UID / Custom HCE Card Enrollment Dialog.
  */
 class ScanCardDialogFragment : DialogFragment() {
@@ -92,7 +91,6 @@ class ScanCardDialogFragment : DialogFragment() {
     private lateinit var layoutEnrollForm: View
     private lateinit var etCardName: EditText
     private lateinit var categoryContainer: LinearLayout
-    private lateinit var skinContainer: LinearLayout
     private lateinit var tvFormError: TextView
 
     private lateinit var tvAssignedSlot: TextView
@@ -104,10 +102,8 @@ class ScanCardDialogFragment : DialogFragment() {
     private var latestScanResult: ScanDiagnosisResult? = null
     private var assignedSlot: Int = 1
     private var selectedCategory: CardCategory = CardCategory.OFFICE
-    private var selectedSkin: CardSkin = CardSkin.OBSIDIAN_GOLD
 
     private val categoryButtons = mutableMapOf<CardCategory, TextView>()
-    private val skinButtons = mutableMapOf<CardSkin, TextView>()
 
     private val readerCallback = NfcAdapter.ReaderCallback { tag ->
         lifecycleScope.launch(Dispatchers.IO) {
@@ -144,6 +140,7 @@ class ScanCardDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
+            @Suppress("DEPRECATION")
             window?.setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
                     WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
@@ -158,7 +155,7 @@ class ScanCardDialogFragment : DialogFragment() {
     ): View {
         val root = inflater.inflate(R.layout.dialog_scan_card, container, false)
         bindViews(root)
-        buildCategoryAndSkinControls()
+        buildCategoryControls()
         setupActions()
 
         if (isManualMode) {
@@ -199,15 +196,21 @@ class ScanCardDialogFragment : DialogFragment() {
         when {
             adapter == null -> {
                 tvWaitingPrompt.text = getString(R.string.scan_no_nfc_hardware_warning)
-                tvWaitingPrompt.setTextColor(requireContext().getColor(R.color.accent_amber_soft))
+                tvWaitingPrompt.setTextColor(
+                    CardUiPalette.themeColor(tvWaitingPrompt, com.google.android.material.R.attr.colorOnSurfaceVariant)
+                )
             }
             !adapter.isEnabled -> {
                 tvWaitingPrompt.text = getString(R.string.scan_nfc_off_warning)
-                tvWaitingPrompt.setTextColor(requireContext().getColor(R.color.accent_rose))
+                tvWaitingPrompt.setTextColor(
+                    CardUiPalette.themeColor(tvWaitingPrompt, androidx.appcompat.R.attr.colorError)
+                )
             }
             else -> {
                 tvWaitingPrompt.text = getString(R.string.scan_waiting_prompt)
-                tvWaitingPrompt.setTextColor(requireContext().getColor(R.color.text_primary))
+                tvWaitingPrompt.setTextColor(
+                    CardUiPalette.themeColor(tvWaitingPrompt, com.google.android.material.R.attr.colorOnSurface)
+                )
             }
         }
 
@@ -243,8 +246,6 @@ class ScanCardDialogFragment : DialogFragment() {
         super.onDismiss(dialog)
         val appController = controller
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            // Allow NativeNfcManager's 0x85=0x01 reader-mode teardown to finish before
-            // force-locking 0x85=0x00 and custom LA_NFCID1 (0x33).
             kotlinx.coroutines.delay(160L)
             runCatching { appController.syncFromRepository(force = true) }
         }
@@ -277,7 +278,6 @@ class ScanCardDialogFragment : DialogFragment() {
         layoutEnrollForm = root.findViewById(R.id.layoutEnrollForm)
         etCardName = root.findViewById(R.id.etScanCardName)
         categoryContainer = root.findViewById(R.id.scanCategoryContainer)
-        skinContainer = root.findViewById(R.id.scanSkinSwatchesContainer)
         tvFormError = root.findViewById(R.id.tvScanFormError)
 
         tvAssignedSlot = root.findViewById(R.id.tvScanAssignedSlot)
@@ -288,7 +288,7 @@ class ScanCardDialogFragment : DialogFragment() {
         )
     }
 
-    private fun buildCategoryAndSkinControls() {
+    private fun buildCategoryControls() {
         val ctx = requireContext()
         val density = resources.displayMetrics.density
 
@@ -297,13 +297,12 @@ class ScanCardDialogFragment : DialogFragment() {
         CardCategory.entries.forEachIndexed { idx, cat ->
             val btn = TextView(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = (5f * density).toInt()
+                    if (idx > 0) marginStart = (6f * density).toInt()
                 }
                 gravity = Gravity.CENTER
                 isSingleLine = true
-                textSize = 10.5f
+                textSize = 12f
                 text = CardUiPalette.categoryShortLabel(ctx, cat)
-                background = ctx.getDrawable(R.drawable.bg_bb10_bevel_btn)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -315,56 +314,12 @@ class ScanCardDialogFragment : DialogFragment() {
             categoryContainer.addView(btn)
         }
 
-        skinContainer.removeAllViews()
-        skinButtons.clear()
-        CardSkin.entries.forEachIndexed { idx, skin ->
-            val spec = CardUiPalette.specFor(skin)
-            val btn = TextView(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = (5f * density).toInt()
-                }
-                gravity = Gravity.CENTER
-                isSingleLine = true
-                textSize = 10.2f
-                text = CardUiPalette.skinName(ctx, skin)
-                setTextColor(spec.swatchTextColor)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    selectedSkin = skin
-                    refreshSkinSelection()
-                }
-            }
-            skinButtons[skin] = btn
-            skinContainer.addView(btn)
-        }
-
         refreshCategorySelection()
-        refreshSkinSelection()
     }
 
     private fun refreshCategorySelection() {
-        val ctx = requireContext()
         categoryButtons.forEach { (cat, btn) ->
-            val active = cat == selectedCategory
-            btn.isSelected = active
-            btn.setTextColor(
-                ctx.getColor(if (active) R.color.accent_emerald_soft else R.color.text_secondary)
-            )
-        }
-    }
-
-    private fun refreshSkinSelection() {
-        val ctx = requireContext()
-        skinButtons.forEach { (skin, btn) ->
-            val active = skin == selectedSkin
-            btn.background = CardUiPalette.createMetallicDrawable(
-                context = ctx,
-                skin = skin,
-                cornerDp = 7f,
-                isSelected = active,
-            )
-            btn.alpha = if (active) 1f else 0.78f
+            CardUiPalette.styleSelectablePill(btn, selected = (cat == selectedCategory), cornerDp = 10f)
         }
     }
 
@@ -397,6 +352,7 @@ class ScanCardDialogFragment : DialogFragment() {
 
     private fun refreshModeVisibility() {
         val noNfcEnrollOnly = !isDiagnosticOnlyMode && nfcAdapter == null
+        btnToggleManual.visibility = if (isDiagnosticOnlyMode) View.GONE else View.VISIBLE
         btnToggleManual.isClickable = !noNfcEnrollOnly
         btnToggleManual.isFocusable = !noNfcEnrollOnly
 
@@ -408,11 +364,6 @@ class ScanCardDialogFragment : DialogFragment() {
                     R.string.scan_toggle_back_to_nfc
                 }
             )
-            btnToggleManual.setTextColor(
-                requireContext().getColor(
-                    if (nfcAdapter == null) R.color.accent_amber_soft else R.color.accent_sky_bright
-                )
-            )
             layoutWaiting.visibility = View.GONE
             layoutResult.visibility = View.GONE
             layoutManualEntry.visibility = View.VISIBLE
@@ -420,7 +371,6 @@ class ScanCardDialogFragment : DialogFragment() {
             setSaveEnabled(true)
         } else {
             btnToggleManual.text = getString(R.string.scan_toggle_manual_enter)
-            btnToggleManual.setTextColor(requireContext().getColor(R.color.accent_sky_bright))
             layoutManualEntry.visibility = View.GONE
             val result = latestScanResult
             if (result == null) {
@@ -431,14 +381,24 @@ class ScanCardDialogFragment : DialogFragment() {
             } else {
                 layoutWaiting.visibility = View.GONE
                 layoutResult.visibility = View.VISIBLE
-                layoutEnrollForm.visibility = View.VISIBLE
-                setSaveEnabled(!result.isRandomRid08Conflict && result.verdict != EncryptionVerdict.UNSUPPORTED_RANDOM_RID_08)
+                layoutEnrollForm.visibility = if (isDiagnosticOnlyMode) View.GONE else View.VISIBLE
+                setSaveEnabled(
+                    !isDiagnosticOnlyMode &&
+                        !result.isRandomRid08Conflict &&
+                        result.verdict != EncryptionVerdict.UNSUPPORTED_RANDOM_RID_08
+                )
             }
         }
         updateSlotFooterLabel()
     }
 
     private fun updateSlotFooterLabel() {
+        if (isDiagnosticOnlyMode) {
+            tvAssignedSlot.text = ""
+            btnSaveCard.visibility = View.GONE
+            return
+        }
+        btnSaveCard.visibility = View.VISIBLE
         val letter = CardUiPalette.p26LetterForSlot(assignedSlot)
         val keyDesc = if (letter.isNotEmpty()) "Alt+$letter" else "$assignedSlot"
         tvAssignedSlot.text = getString(R.string.label_slot_assign_fmt, assignedSlot, keyDesc)
@@ -446,7 +406,6 @@ class ScanCardDialogFragment : DialogFragment() {
 
     private fun setSaveEnabled(enabled: Boolean) {
         btnSaveCard.isEnabled = enabled
-        btnSaveCard.alpha = if (enabled) 1.0f else 0.42f
     }
 
     private fun onTagDiagnosed(result: ScanDiagnosisResult) {
@@ -455,7 +414,6 @@ class ScanCardDialogFragment : DialogFragment() {
         latestScanResult = result
         tvFormError.visibility = View.GONE
 
-        // Format readout grid
         val formattedUid = try {
             HexUtils.formatColonHex(result.uidHex, spaced = false)
         } catch (_: IllegalArgumentException) {
@@ -476,32 +434,26 @@ class ScanCardDialogFragment : DialogFragment() {
         tvReadoutSak.text = String.format(Locale.US, "0x%02X", result.sakByte and 0xFF)
         tvReadoutTech.text = shortTechs
 
-        // Verdict banner & honest explanation
-        val density = resources.displayMetrics.density
+        val ctx = requireContext()
         val bannerBgColor: Int
-        val bannerStrokeColor: Int
         val bannerTextColor: Int
 
         when (result.verdict) {
             EncryptionVerdict.PLAIN_UID_READY -> {
-                bannerBgColor = 0x2E10B981
-                bannerStrokeColor = 0x6634D399
-                bannerTextColor = requireContext().getColor(R.color.accent_emerald)
+                bannerBgColor = ctx.getColor(R.color.verdict_ok_bg)
+                bannerTextColor = ctx.getColor(R.color.verdict_ok_fg)
                 tvVerdictBanner.text = getString(R.string.verdict_plain_banner)
                 tvVerdictDetail.text = if (result.totalSectors > 0) {
                     getString(R.string.verdict_plain_detail, result.totalSectors)
                 } else {
                     getString(R.string.verdict_plain_ultralight_detail, formattedUid)
                 }
-                selectedSkin = CardSkin.OBSIDIAN_GOLD
             }
 
             EncryptionVerdict.M1_SECTOR_ENCRYPTED_UID_ONLY -> {
-                bannerBgColor = 0x33F59E0B
-                bannerStrokeColor = 0x66FBBF24
-                bannerTextColor = requireContext().getColor(R.color.accent_amber_soft)
-                val sectorsLabel = result.encryptedSectors.joinToString(",")
-                    .ifEmpty { "1+" }
+                bannerBgColor = ctx.getColor(R.color.verdict_warn_bg)
+                bannerTextColor = ctx.getColor(R.color.verdict_warn_fg)
+                val sectorsLabel = result.encryptedSectors.joinToString(",").ifEmpty { "1+" }
                 tvVerdictBanner.text = getString(R.string.verdict_m1_enc_banner_fmt, sectorsLabel)
                 tvVerdictDetail.text = getString(
                     R.string.verdict_m1_enc_detail_fmt,
@@ -510,49 +462,38 @@ class ScanCardDialogFragment : DialogFragment() {
                     formattedUid,
                 )
                 selectedCategory = CardCategory.COMMUNITY
-                selectedSkin = CardSkin.MIDNIGHT_CERAMIC
             }
 
             EncryptionVerdict.ISO_DEP_CPU_CARD -> {
-                bannerBgColor = 0x2E0EA5E9
-                bannerStrokeColor = 0x6638BDF8
-                bannerTextColor = requireContext().getColor(R.color.accent_sky_bright)
+                bannerBgColor = ctx.getColor(R.color.verdict_info_bg)
+                bannerTextColor = ctx.getColor(R.color.verdict_info_fg)
                 tvVerdictBanner.text = getString(R.string.verdict_cpu_banner)
                 tvVerdictDetail.text = getString(R.string.verdict_cpu_detail)
                 selectedCategory = CardCategory.CUSTOM_CPU
-                selectedSkin = CardSkin.ANODIZED_TITANIUM
             }
 
             EncryptionVerdict.UNSUPPORTED_RANDOM_RID_08 -> {
-                bannerBgColor = 0x33F43F5E
-                bannerStrokeColor = 0x66FB7185
-                bannerTextColor = requireContext().getColor(R.color.accent_rose)
+                bannerBgColor = ctx.getColor(R.color.verdict_err_bg)
+                bannerTextColor = ctx.getColor(R.color.verdict_err_fg)
                 tvVerdictBanner.text = getString(R.string.verdict_rid08_banner)
                 tvVerdictDetail.text = getString(R.string.verdict_rid08_detail)
             }
 
             EncryptionVerdict.OTHER_TAG -> {
-                bannerBgColor = 0x2E0EA5E9
-                bannerStrokeColor = 0x6638BDF8
-                bannerTextColor = requireContext().getColor(R.color.accent_sky_bright)
+                bannerBgColor = ctx.getColor(R.color.verdict_info_bg)
+                bannerTextColor = ctx.getColor(R.color.verdict_info_fg)
                 tvVerdictBanner.text = getString(R.string.verdict_other_banner)
                 tvVerdictDetail.text = getString(R.string.verdict_other_detail)
             }
         }
 
-        tvVerdictBanner.setTextColor(bannerTextColor)
-        tvVerdictBanner.background = GradientDrawable().apply {
-            cornerRadius = 6f * density
-            setColor(bannerBgColor)
-            setStroke((1f * density).toInt().coerceAtLeast(1), bannerStrokeColor)
-        }
+        CardUiPalette.styleRoundedBadge(tvVerdictBanner, bannerBgColor, bannerTextColor, cornerDp = 8f)
 
         if (etCardName.text.isNullOrBlank()) {
             etCardName.setText(getString(R.string.default_scanned_card_name_fmt, assignedSlot))
         }
 
         refreshCategorySelection()
-        refreshSkinSelection()
         refreshModeVisibility()
     }
 
@@ -626,7 +567,7 @@ class ScanCardDialogFragment : DialogFragment() {
                 slotNumber = assignedSlot,
                 name = name,
                 category = selectedCategory,
-                skin = selectedSkin,
+                skin = CardSkin.OBSIDIAN_GOLD,
                 uidHex = cleanUid,
                 atqaHex = cleanAtqa,
                 sakByte = sakInt,
@@ -665,7 +606,7 @@ class ScanCardDialogFragment : DialogFragment() {
                 slotNumber = assignedSlot,
                 name = name,
                 category = selectedCategory,
-                skin = selectedSkin,
+                skin = CardSkin.OBSIDIAN_GOLD,
                 uidHex = cleanUid,
                 atqaHex = cleanAtqa,
                 sakByte = scan.sakByte and 0xFF,
@@ -677,7 +618,6 @@ class ScanCardDialogFragment : DialogFragment() {
         }
 
         btnSaveCard.isEnabled = false
-        // Exit ReaderMode FIRST so NativeNfcManager's 0x85=0x01 teardown runs BEFORE locking 0x85=0x00.
         disableReaderModeNow()
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
@@ -700,7 +640,6 @@ class ScanCardDialogFragment : DialogFragment() {
         val rng = SecureRandom()
         val bytes = ByteArray(4)
         rng.nextBytes(bytes)
-        // Avoid 0x08 (ISO 14443-3 Random RID) and 0x88 (Cascade Tag CT)
         var b0 = bytes[0].toInt() and 0xFF
         if (b0 == 0x08 || b0 == 0x88 || b0 == 0x00) {
             b0 = 0x52

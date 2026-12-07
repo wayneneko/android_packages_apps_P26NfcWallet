@@ -30,8 +30,8 @@ import org.p26.nfcwallet.util.HexUtils
 import java.util.Date
 
 /**
- * Displays exact ST21NFC NCI register bytes (`0x85`, `0x30`, `0x31`, `0x32`, `0x33`, `0x58`, `0x59`)
- * sent to `/dev/st21nfc`, M1 sector diagnostic details, and recent [TapLogEntry] timestamps.
+ * Clean Material 3 inspector displaying ST21NFC NCI register bytes, tag diagnosis summary,
+ * and recent [TapLogEntry] timestamps.
  */
 class CardDetailLogsDialogFragment : DialogFragment() {
 
@@ -72,6 +72,7 @@ class CardDetailLogsDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
+            @Suppress("DEPRECATION")
             window?.setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
                     WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
@@ -148,32 +149,32 @@ class CardDetailLogsDialogFragment : DialogFragment() {
         when (card.verdict) {
             EncryptionVerdict.PLAIN_UID_READY -> {
                 tvDiagHeadline.text = getString(R.string.verdict_plain_banner)
-                tvDiagHeadline.setTextColor(ctx.getColor(R.color.accent_emerald))
+                tvDiagHeadline.setTextColor(ctx.getColor(R.color.verdict_ok_fg))
                 tvDiagSummary.text = getString(R.string.verdict_plain_ultralight_detail, formattedUid)
             }
 
             EncryptionVerdict.M1_SECTOR_ENCRYPTED_UID_ONLY -> {
                 val sectors = card.encryptedSectors.joinToString(",").ifEmpty { "1+" }
                 tvDiagHeadline.text = getString(R.string.verdict_m1_enc_banner_fmt, sectors)
-                tvDiagHeadline.setTextColor(ctx.getColor(R.color.accent_amber_soft))
+                tvDiagHeadline.setTextColor(ctx.getColor(R.color.verdict_warn_fg))
                 tvDiagSummary.text = getString(R.string.verdict_m1_enc_detail_fmt, sectors, 16, formattedUid)
             }
 
             EncryptionVerdict.ISO_DEP_CPU_CARD -> {
                 tvDiagHeadline.text = getString(R.string.verdict_cpu_banner)
-                tvDiagHeadline.setTextColor(ctx.getColor(R.color.accent_sky_bright))
+                tvDiagHeadline.setTextColor(ctx.getColor(R.color.verdict_info_fg))
                 tvDiagSummary.text = getString(R.string.verdict_cpu_detail)
             }
 
             EncryptionVerdict.UNSUPPORTED_RANDOM_RID_08 -> {
                 tvDiagHeadline.text = getString(R.string.verdict_rid08_banner)
-                tvDiagHeadline.setTextColor(ctx.getColor(R.color.accent_rose))
+                tvDiagHeadline.setTextColor(ctx.getColor(R.color.verdict_err_fg))
                 tvDiagSummary.text = getString(R.string.verdict_rid08_detail)
             }
 
             EncryptionVerdict.OTHER_TAG -> {
                 tvDiagHeadline.text = getString(R.string.verdict_other_banner)
-                tvDiagHeadline.setTextColor(ctx.getColor(R.color.accent_sky_bright))
+                tvDiagHeadline.setTextColor(ctx.getColor(R.color.verdict_info_fg))
                 tvDiagSummary.text = getString(R.string.verdict_other_detail)
             }
         }
@@ -183,11 +184,15 @@ class CardDetailLogsDialogFragment : DialogFragment() {
 
         logsContainer.removeAllViews()
         val density = resources.displayMetrics.density
+        val secondaryTextColor = CardUiPalette.themeColor(
+            logsContainer,
+            com.google.android.material.R.attr.colorOnSurfaceVariant,
+        )
         if (logs.isEmpty()) {
             val emptyTv = TextView(ctx).apply {
                 text = getString(R.string.detail_logs_empty)
-                setTextColor(ctx.getColor(R.color.text_muted))
-                textSize = 10.5f
+                setTextColor(secondaryTextColor)
+                textSize = 11.8f
             }
             logsContainer.addView(emptyTv)
         } else {
@@ -198,11 +203,11 @@ class CardDetailLogsDialogFragment : DialogFragment() {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     ).apply {
-                        if (idx > 0) topMargin = (4f * density).toInt()
+                        if (idx > 0) topMargin = (5f * density).toInt()
                     }
                     typeface = Typeface.MONOSPACE
-                    textSize = 10.2f
-                    setTextColor(ctx.getColor(R.color.text_secondary))
+                    textSize = 11f
+                    setTextColor(secondaryTextColor)
                     text = "$ts  ·  ${entry.modeLabel}"
                 }
                 logsContainer.addView(row)

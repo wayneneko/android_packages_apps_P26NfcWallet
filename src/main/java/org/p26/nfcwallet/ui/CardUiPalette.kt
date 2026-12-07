@@ -6,20 +6,23 @@
 package org.p26.nfcwallet.ui
 
 import android.content.Context
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.format.DateFormat
 import android.util.AttributeSet
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
+import com.google.android.material.color.MaterialColors
 import org.p26.nfcwallet.R
 import org.p26.nfcwallet.model.CardCategory
-import org.p26.nfcwallet.model.CardSkin
 import org.p26.nfcwallet.model.DoorCard
 import org.p26.nfcwallet.model.EncryptionVerdict
 import org.p26.nfcwallet.nfc.NciParamMapper
@@ -29,64 +32,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Metallic color stops, P26 30-key Passport numpad hints, and NCI byte preview formatting
- * shared across the 1:1 square UI components.
+ * Shared Material 3 theme styling helpers, P26 30-key Passport numpad mapping,
+ * and NCI byte preview formatting.
  */
 object CardUiPalette {
-
-    data class SkinSpec(
-        val gradientColors: IntArray,
-        val gradientStops: FloatArray,
-        val borderColor: Int,
-        val foilPrimaryColor: Int,
-        val emblemTintColor: Int,
-        val swatchTextColor: Int,
-    )
-
-    private val OBSIDIAN_SPEC = SkinSpec(
-        gradientColors = intArrayOf(0xFF282C33.toInt(), 0xFF131519.toInt(), 0xFF2E261B.toInt()),
-        gradientStops = floatArrayOf(0f, 0.55f, 1f),
-        borderColor = 0x8CD4AF37.toInt(),
-        foilPrimaryColor = 0xFFFDE68A.toInt(),
-        emblemTintColor = 0xFFFBBF24.toInt(),
-        swatchTextColor = 0xFFFDE68A.toInt(),
-    )
-
-    private val TITANIUM_SPEC = SkinSpec(
-        gradientColors = intArrayOf(0xFF3E4754.toInt(), 0xFF212831.toInt(), 0xFF151A22.toInt()),
-        gradientStops = floatArrayOf(0f, 0.55f, 1f),
-        borderColor = 0x8C94B8DA.toInt(),
-        foilPrimaryColor = 0xFFE2E8F0.toInt(),
-        emblemTintColor = 0xFF7DD3FC.toInt(),
-        swatchTextColor = 0xFFE2E8F0.toInt(),
-    )
-
-    private val MIDNIGHT_SPEC = SkinSpec(
-        gradientColors = intArrayOf(0xFF1D304E.toInt(), 0xFF101C30.toInt(), 0xFF0B1320.toInt()),
-        gradientStops = floatArrayOf(0f, 0.60f, 1f),
-        borderColor = 0x8060A5FA.toInt(),
-        foilPrimaryColor = 0xFFBAE6FD.toInt(),
-        emblemTintColor = 0xFF60A5FA.toInt(),
-        swatchTextColor = 0xFFBAE6FD.toInt(),
-    )
-
-    private val EMERALD_SPEC = SkinSpec(
-        gradientColors = intArrayOf(0xFF173C2F.toInt(), 0xFF0E261D.toInt(), 0xFF091812.toInt()),
-        gradientStops = floatArrayOf(0f, 0.60f, 1f),
-        borderColor = 0x8034D399.toInt(),
-        foilPrimaryColor = 0xFFFDE68A.toInt(),
-        emblemTintColor = 0xFF34D399.toInt(),
-        swatchTextColor = 0xFFA7F3D0.toInt(),
-    )
-
-    private val BURGUNDY_SPEC = SkinSpec(
-        gradientColors = intArrayOf(0xFF471A24.toInt(), 0xFF290E15.toInt(), 0xFF1B090E.toInt()),
-        gradientStops = floatArrayOf(0f, 0.60f, 1f),
-        borderColor = 0x80FB7185.toInt(),
-        foilPrimaryColor = 0xFFF1F5F9.toInt(),
-        emblemTintColor = 0xFFFDA4AF.toInt(),
-        swatchTextColor = 0xFFFECDD3.toInt(),
-    )
 
     /**
      * Zinwa P26 Passport 3x3 physical numpad block (`P26-keyboard.kl`):
@@ -106,32 +55,72 @@ object CardUiPalette {
 
     private val SLOT_TO_P26_LETTER = arrayOf("", "W", "E", "R", "S", "D", "F", "Z", "X", "C")
 
-    fun specFor(skin: CardSkin): SkinSpec = when (skin) {
-        CardSkin.OBSIDIAN_GOLD -> OBSIDIAN_SPEC
-        CardSkin.ANODIZED_TITANIUM -> TITANIUM_SPEC
-        CardSkin.MIDNIGHT_CERAMIC -> MIDNIGHT_SPEC
-        CardSkin.RACING_EMERALD -> EMERALD_SPEC
-        CardSkin.EXECUTIVE_BURGUNDY -> BURGUNDY_SPEC
-    }
-
     fun p26LetterForSlot(slot: Int): String =
         if (slot in 1..9) SLOT_TO_P26_LETTER[slot] else ""
 
     fun slotBadgeText(slot: Int, includeAltPrefix: Boolean = true): String {
         val letter = p26LetterForSlot(slot)
         return when {
-            letter.isEmpty() -> "[$slot]"
-            includeAltPrefix -> "[$slot·Alt+$letter]"
-            else -> "[$slot·$letter]"
+            letter.isEmpty() -> "$slot"
+            includeAltPrefix -> "$slot · Alt+$letter"
+            else -> "[$slot]"
         }
     }
 
-    fun skinName(context: Context, skin: CardSkin): String = when (skin) {
-        CardSkin.OBSIDIAN_GOLD -> context.getString(R.string.skin_obsidian)
-        CardSkin.ANODIZED_TITANIUM -> context.getString(R.string.skin_titanium)
-        CardSkin.MIDNIGHT_CERAMIC -> context.getString(R.string.skin_midnight)
-        CardSkin.RACING_EMERALD -> context.getString(R.string.skin_emerald)
-        CardSkin.EXECUTIVE_BURGUNDY -> context.getString(R.string.skin_burgundy)
+    fun themeColor(view: View, attrRes: Int, fallback: Int = 0xFF666666.toInt()): Int =
+        MaterialColors.getColor(view, attrRes, fallback)
+
+    fun themeColor(context: Context, attrRes: Int, fallback: Int = 0xFF666666.toInt()): Int =
+        MaterialColors.getColor(context, attrRes, fallback)
+
+    fun styleSelectablePill(view: TextView, selected: Boolean, cornerDp: Float = 10f) {
+        val density = view.resources.displayMetrics.density
+        val bgColor = themeColor(
+            view,
+            if (selected) {
+                com.google.android.material.R.attr.colorSecondaryContainer
+            } else {
+                com.google.android.material.R.attr.colorSurfaceContainerLowest
+            },
+        )
+        val strokeColor = themeColor(
+            view,
+            if (selected) {
+                androidx.appcompat.R.attr.colorPrimary
+            } else {
+                com.google.android.material.R.attr.colorOutlineVariant
+            },
+        )
+        val textColor = themeColor(
+            view,
+            if (selected) {
+                com.google.android.material.R.attr.colorOnSecondaryContainer
+            } else {
+                com.google.android.material.R.attr.colorOnSurfaceVariant
+            },
+        )
+        val strokePx = ((if (selected) 1.4f else 1.0f) * density).toInt().coerceAtLeast(1)
+        view.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = cornerDp * density
+            setColor(bgColor)
+            setStroke(strokePx, strokeColor)
+        }
+        view.setTextColor(textColor)
+        view.setTypeface(
+            view.typeface,
+            if (selected) Typeface.BOLD else Typeface.NORMAL,
+        )
+    }
+
+    fun styleRoundedBadge(view: TextView, bgColor: Int, fgColor: Int, cornerDp: Float = 10f) {
+        val density = view.resources.displayMetrics.density
+        view.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = cornerDp * density
+            setColor(bgColor)
+        }
+        view.setTextColor(fgColor)
     }
 
     fun categoryFullLabel(context: Context, category: CardCategory): String = when (category) {
@@ -163,36 +152,6 @@ object CardUiPalette {
             context.getString(R.string.proto_fixed_uid)
     }
 
-    fun createMetallicDrawable(
-        context: Context,
-        skin: CardSkin,
-        cornerDp: Float,
-        isSelected: Boolean,
-        isFocused: Boolean = false,
-        isPaused: Boolean = false,
-    ): GradientDrawable {
-        val density = context.resources.displayMetrics.density
-        val spec = specFor(skin)
-        return GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            spec.gradientColors,
-        ).apply {
-            cornerRadius = cornerDp * density
-            val strokePx = when {
-                isFocused -> (1.8f * density).toInt().coerceAtLeast(2)
-                isSelected -> (1.6f * density).toInt().coerceAtLeast(2)
-                else -> (1.0f * density).toInt().coerceAtLeast(1)
-            }
-            val strokeColor = when {
-                isFocused -> 0xFFFDE68A.toInt()
-                isSelected && isPaused -> 0xCCFBBF24.toInt()
-                isSelected -> 0xFFFBBF24.toInt()
-                else -> spec.borderColor
-            }
-            setStroke(strokePx, strokeColor)
-        }
-    }
-
     fun formatRelativeTapTime(context: Context, timestampMs: Long): String {
         if (timestampMs <= 0L) {
             return context.getString(R.string.card_last_tap_never)
@@ -221,13 +180,12 @@ object CardUiPalette {
     }
 
     /**
-     * Computes exact ST21NFC `CORE_SET_CONFIG_CMD` (`20 02`) register bytes for the inspector UI:
-     * `0x85`, `0x30`, `0x31`, `0x32`, `0x33`, `0x58`, `0x59`.
+     * Computes exact ST21NFC `CORE_SET_CONFIG_CMD` (`20 02`) register bytes for the inspector UI.
      */
     fun buildNciInspectorText(card: DoorCard, isPaused: Boolean): String {
         if (isPaused) {
             return buildString {
-                appendLine("// PAUSED -> Standard HCE / Google Wallet Routing")
+                appendLine("// PAUSED -> Standard HCE / Payment Routing")
                 appendLine("emulateNfcTechnologyATag(enable = false)")
                 appendLine("overwriteRoutingTable(DEFAULT)")
                 appendLine("> CORE_SET_CONFIG_CMD (20 02 ...)")
@@ -288,9 +246,8 @@ object CardUiPalette {
     }
 
     /**
-     * Vertical [LinearLayout] dialog container that enforces [maxDialogHeightPx] directly during
-     * [onMeasure] so a `0dp` + `layout_weight="1"` `NestedScrollView` shrinks cleanly while keeping
-     * both the `40dp` top header and `46dp` bottom sticky footer 100% visible on 498dp square screens.
+     * Vertical [LinearLayout] dialog container that enforces [maxDialogHeightPx] during [onMeasure]
+     * so header and sticky footer remain 100% visible on 498dp 1:1 square viewports.
      */
     class BoundedDialogLinearLayout @JvmOverloads constructor(
         context: Context,
@@ -330,8 +287,8 @@ object CardUiPalette {
     }
 
     /**
-     * Configures a square-viewport dialog window with `SOFT_INPUT_ADJUST_RESIZE` and caps
-     * [dialogRoot] height to `WindowMetrics` minus `systemBars() | ime() | displayCutout()`.
+     * Configures a square-viewport dialog window and caps [dialogRoot] height to `WindowMetrics`
+     * minus `systemBars() | ime() | displayCutout()`.
      */
     fun configureSquareDialogWindow(
         fragment: DialogFragment,
@@ -340,7 +297,7 @@ object CardUiPalette {
         val window = fragment.dialog?.window ?: return
         val activity = fragment.activity ?: return
         val density = fragment.resources.displayMetrics.density
-        val verticalMarginPx = (14f * density).toInt()
+        val verticalMarginPx = (16f * density).toInt()
         val minDialogHeightPx = (160f * density).toInt()
 
         fun computeAndApplyBounds(liveWindowInsets: WindowInsetsCompat? = null) {
@@ -363,7 +320,7 @@ object CardUiPalette {
             val usableWidth = (wm.bounds.width() - insetLeft - insetRight).coerceAtLeast(1)
             val usableHeight = (wm.bounds.height() - insetTop - insetBottom)
                 .coerceAtLeast(minDialogHeightPx)
-            val targetWidth = (usableWidth * 0.94f).toInt()
+            val targetWidth = (usableWidth * 0.93f).toInt()
             val targetMaxHeight = (usableHeight - verticalMarginPx).coerceAtLeast(minDialogHeightPx)
 
             dialogRoot.maxDialogHeightPx = targetMaxHeight
@@ -375,6 +332,7 @@ object CardUiPalette {
         }
 
         window.setBackgroundDrawableResource(android.R.color.transparent)
+        @Suppress("DEPRECATION")
         window.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE

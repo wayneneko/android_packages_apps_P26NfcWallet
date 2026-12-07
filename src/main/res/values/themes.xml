@@ -4,33 +4,11 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <style name="Theme.P26NfcWallet" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowBackground">@color/bg_carbon_window</item>
-        <item name="android:colorBackground">@color/bg_carbon_window</item>
-        <item name="android:statusBarColor">@color/bg_status_nav</item>
-        <item name="android:navigationBarColor">@color/bg_status_nav</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-
-        <item name="colorPrimary">@color/accent_gold</item>
-        <item name="colorOnPrimary">#FF111317</item>
-        <item name="colorPrimaryContainer">#FF2B2415</item>
-        <item name="colorOnPrimaryContainer">@color/accent_gold_bright</item>
-
-        <item name="colorSecondary">@color/accent_emerald</item>
-        <item name="colorOnSecondary">#FF052016</item>
-        <item name="colorSecondaryContainer">#FF103025</item>
-        <item name="colorOnSecondaryContainer">@color/accent_emerald_soft</item>
-
-        <item name="colorTertiary">@color/accent_sky</item>
-        <item name="colorOnTertiary">#FF082030</item>
-
-        <item name="colorSurface">@color/bg_dialog_surface_top</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/bg_panel_inset</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/border_dialog</item>
-
+    <style name="Theme.P26NfcWallet" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.P26NfcWallet.Dialog</item>
     </style>
 
@@ -38,12 +16,6 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:backgroundDimAmount">0.74</item>
-        <item name="colorPrimary">@color/accent_gold</item>
-        <item name="colorSecondary">@color/accent_emerald</item>
-        <item name="colorSurface">@color/bg_dialog_surface_top</item>
-        <item name="colorSurfaceContainerHigh">@color/bg_dialog_surface_top</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="android:backgroundDimAmount">0.48</item>
     </style>
 </resources>

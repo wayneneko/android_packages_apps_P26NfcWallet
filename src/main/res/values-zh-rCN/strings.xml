@@ -10,160 +10,145 @@
     <string name="apdu_service_desc">P26 自定义门禁卡 HCE 服务</string>
     <string name="apdu_aid_group_desc">P26 自定义 CPU 门禁卡 AID</string>
 
-    <!-- Header & Live Status -->
-    <string name="status_ready_screen_off">模拟就绪 · 息屏可用</string>
-    <string name="status_paused_gpay">已暂停 · Google Pay 优先</string>
-    <string name="status_nfc_disabled">NFC 未开启 · 点此开启</string>
-    <string name="status_nfc_unavailable">设备不支持 NFC</string>
-    <string name="status_wallet_empty">卡包为空 · 请贴卡录入</string>
-    <string name="status_apply_failed">NCI 参数待同步</string>
+    <!-- Top App Bar & Master Switch -->
+    <string name="btn_diagnose">读卡诊断</string>
+    <string name="btn_add_card">添加</string>
+    <string name="btn_add_door_card">添加门禁卡</string>
 
-    <string name="btn_yield_payment">⇄ 让位支付</string>
-    <string name="btn_resume_access">▶ 恢复门禁</string>
-    <string name="btn_scan_enroll">＋ 录卡</string>
+    <string name="master_title_active">门禁卡模拟已开启</string>
+    <string name="master_sub_active_fmt">当前生效：%1$s · 息屏直接刷卡</string>
+    <string name="master_title_paused">已暂停门禁模拟</string>
+    <string name="master_sub_paused">当前优先响应移动支付，点此恢复门禁</string>
+    <string name="master_title_nfc_off">系统 NFC 未开启</string>
+    <string name="master_sub_nfc_off">轻触此处前往系统设置开启 NFC</string>
+    <string name="master_title_no_hw">设备不支持 NFC</string>
+    <string name="master_sub_no_hw">未检测到可用 NFC 控制器</string>
+    <string name="master_title_empty">尚未启用门禁卡</string>
+    <string name="master_sub_empty">添加门禁卡后自动支持息屏刷卡</string>
 
-    <!-- Right Tactile Bevel Rail -->
-    <string name="rail_pause_title">暂停让位</string>
-    <string name="rail_resume_title">恢复激活</string>
-    <string name="rail_pause_sub">[Space] 切换</string>
-    <string name="rail_edit_title">卡面 / APDU</string>
-    <string name="rail_edit_sub">[E] 编辑</string>
-    <string name="rail_diag_title">读卡诊断</string>
-    <string name="rail_diag_sub">[D] 检测</string>
+    <!-- Card List & Empty State -->
+    <string name="section_cards_count_fmt">我的门禁卡（%1$d）</string>
+    <string name="badge_active">生效中</string>
+    <string name="badge_paused">已暂停</string>
+    <string name="cd_card_logs">刷卡记录与底层参数</string>
+    <string name="cd_card_edit">编辑门禁卡</string>
 
-    <!-- Card Face & Empty State -->
-    <string name="card_empty_title">卡包为空</string>
-    <string name="card_empty_subtitle">按 [N] 或点右上角贴卡录入</string>
-    <string name="card_empty_hint">支持 4/7/10 字节固定 UID 与自定义 ISO-DEP HCE 息屏响应</string>
-    <string name="card_paused_badge">已暂停</string>
-    <string name="card_uid_label">UID (HEX)</string>
-    <string name="card_sak_atqa_fmt">SAK %1$02X · ATQA %2$s</string>
-    <string name="card_last_tap_never">尚未刷卡</string>
-    <string name="card_last_tap_fmt">上次刷卡 %1$s</string>
+    <string name="card_empty_title">暂无门禁卡</string>
+    <string name="card_empty_subtitle">将实体门禁卡贴近手机背部录入，或手动输入卡号</string>
+
+    <string name="card_last_tap_never">未刷过</string>
+    <string name="card_last_tap_fmt">%1$s</string>
     <string name="card_time_today_fmt">今天 %1$s</string>
     <string name="card_time_yesterday_fmt">昨天 %1$s</string>
 
-    <!-- Protocol Chips -->
-    <string name="proto_fixed_uid">固定 UID 模拟</string>
-    <string name="proto_fixed_uid_7b">7字节 UID 模拟</string>
-    <string name="proto_m1_uid_only">M1 仅UID模式</string>
-    <string name="proto_uid_plus_hce">UID + HCE APDU</string>
-    <string name="proto_iso_dep_uid">ISO-DEP 固定UID</string>
-    <string name="proto_rid_08_conflict">0x08 随机前缀限制</string>
+    <!-- Protocol Labels -->
+    <string name="proto_fixed_uid">固定 UID</string>
+    <string name="proto_fixed_uid_7b">7字节 UID</string>
+    <string name="proto_m1_uid_only">M1 仅卡号</string>
+    <string name="proto_uid_plus_hce">UID + HCE</string>
+    <string name="proto_iso_dep_uid">ISO-DEP</string>
+    <string name="proto_rid_08_conflict">0x08 前缀受限</string>
 
-    <!-- Categories -->
-    <string name="category_office_full">🏢 公司园区门禁</string>
-    <string name="category_community_full">🏠 小区单元门禁</string>
-    <string name="category_garage_full">🚗 园区车库道闸</string>
-    <string name="category_cpu_full">⚡ 自定义 CPU 卡</string>
-    <string name="category_office_short">🏢 公司</string>
-    <string name="category_community_short">🏠 小区</string>
-    <string name="category_garage_short">🚗 车库</string>
-    <string name="category_cpu_short">⚡ CPU</string>
+    <!-- Categories (Clean plain labels, no flashy emojis) -->
+    <string name="category_office_full">公司园区</string>
+    <string name="category_community_full">住宅小区</string>
+    <string name="category_garage_full">车库道闸</string>
+    <string name="category_cpu_full">CPU / HCE</string>
+    <string name="category_office_short">公司</string>
+    <string name="category_community_short">小区</string>
+    <string name="category_garage_short">车库</string>
+    <string name="category_cpu_short">CPU 卡</string>
 
-    <!-- Skins -->
-    <string name="skin_obsidian">黑金</string>
-    <string name="skin_titanium">钛银</string>
-    <string name="skin_midnight">深海蓝</string>
-    <string name="skin_emerald">祖母绿</string>
-    <string name="skin_burgundy">勃艮第</string>
-
-    <!-- Dock & Footer -->
-    <string name="dock_section_label">卡槽列表（点按或按 1-9 / Alt+九宫 秒切）</string>
-    <string name="dock_sticky_alt_active">⌨ ALT 粘滞就绪：请按 W/E/R/S/D/F/Z/X/C 切卡槽 1-9</string>
-    <string name="dock_add_card_title">＋ 贴卡新录</string>
-    <string name="dock_add_card_sub">[N] 感应 / 手录</string>
-    <string name="feedback_rf_tap">✓ 已响应门禁读头</string>
-    <string name="feedback_rf_preview">📡 射频波纹预览</string>
-    <string name="feedback_slot_switched">✓ 已切至 [%1$d] %2$s</string>
-    <string name="feedback_slot_empty">卡槽 [%1$d] 为空 · 按 [N] 录入</string>
-    <string name="feedback_paused_for_pay">⇄ 已暂停门禁 · Google Pay 优先</string>
-    <string name="feedback_resumed_card">▶ 已恢复门禁：%1$s</string>
-    <string name="footer_kbd_hints">[1-9/Alt+WER..] 切卡  [Space] 让位支付  [T] 波纹  [N] 录卡  [D] 诊断  [E] 编辑</string>
+    <!-- Transient Inline Status Messages -->
+    <string name="dock_sticky_alt_active">ALT 已就绪：按 W/E/R/S/D/F/Z/X/C 切换卡槽 1–9</string>
+    <string name="feedback_rf_tap">已响应门禁读头</string>
+    <string name="feedback_slot_switched">已切换至 [%1$d] %2$s</string>
+    <string name="feedback_slot_empty">卡槽 %1$d 为空</string>
+    <string name="feedback_paused_for_pay">已暂停门禁，优先响应移动支付</string>
+    <string name="feedback_resumed_card">已恢复门禁：%1$s</string>
 
     <!-- Scan & Diagnostic Dialog -->
-    <string name="scan_title_enroll">贴卡录入 &amp; M1 扇区加密诊断</string>
-    <string name="scan_title_diagnose">NFC 读卡诊断器 (M1 / ISO-DEP)</string>
+    <string name="scan_title_enroll">添加门禁卡</string>
+    <string name="scan_title_diagnose">NFC 读卡诊断</string>
     <string name="scan_btn_close">关闭</string>
-    <string name="scan_waiting_prompt">请将实体门禁卡贴近 P26 背部上方 NFC 感应区…</string>
-    <string name="scan_waiting_sub">自动提取 UID / ATQA / SAK 并探测全部 M1 扇区默认密钥</string>
-    <string name="scan_nfc_off_warning">当前系统 NFC 未开启，请先前往设置开启 NFC 后再贴卡检测。</string>
-    <string name="scan_no_nfc_manual_badge">无 NFC 硬件 · 手动模式</string>
-    <string name="scan_no_nfc_hardware_warning">未检测到 NFC 硬件 · 请切换至手动模式录入卡片。</string>
-    <string name="scan_toggle_manual_enter">⌨ 手动输入卡号创建</string>
-    <string name="scan_toggle_back_to_nfc">📡 返回贴卡感应录入</string>
-    <string name="scan_btn_gen_uid">随机 4B</string>
+    <string name="scan_waiting_prompt">请将实体卡片贴近手机背部上方感应区</string>
+    <string name="scan_waiting_sub">自动读取 UID / ATQA / SAK 并检测 M1 扇区加密状态</string>
+    <string name="scan_nfc_off_warning">系统 NFC 未开启，请先开启 NFC 后再贴卡检测。</string>
+    <string name="scan_no_nfc_manual_badge">手动输入模式</string>
+    <string name="scan_no_nfc_hardware_warning">未检测到 NFC 硬件，请切换至手动模式录入。</string>
+    <string name="scan_toggle_manual_enter">手动输入</string>
+    <string name="scan_toggle_back_to_nfc">感应读卡</string>
+    <string name="scan_btn_gen_uid">随机卡号</string>
 
-    <string name="verdict_plain_banner">🟢 未加密普通 IC 卡 · 完美支持模拟</string>
-    <string name="verdict_plain_detail">%1$d 个扇区均为出厂默认密钥 (FF..FF) 且非零扇区无加密载荷。门禁读头仅校验固定卡号，P26 可 100%% 原生模拟并支持息屏刷卡。</string>
-    <string name="verdict_plain_ultralight_detail">标准未加密 NFC-A 标签，已提取固定卡号 %1$s，可直接支持原生息屏门禁模拟。</string>
+    <string name="verdict_plain_banner">未加密普通 IC 卡 · 支持完整模拟</string>
+    <string name="verdict_plain_detail">全部 %1$d 个扇区均为出厂默认密钥且无加密数据块，支持息屏直接刷卡。</string>
+    <string name="verdict_plain_ultralight_detail">标准未加密 NFC-A 标签，已提取固定卡号 %1$s，支持息屏直接刷卡。</string>
 
-    <string name="verdict_m1_enc_banner_fmt">🟡 检测到第 %1$s 扇区加密 · 仅支持模拟固定 UID</string>
-    <string name="verdict_m1_enc_detail_fmt">探测到第 %1$s 扇区（共 %2$d 扇区）使用私有 Crypto-1 密钥或含非空业务块。已提取卡号 %3$s：若物业读头仅验 UID 仍可直接刷开；若严验扇区密文，无独立 eSE 将拒刷，建议保存实测一次。</string>
+    <string name="verdict_m1_enc_banner_fmt">第 %1$s 扇区已加密 · 仅模拟固定卡号</string>
+    <string name="verdict_m1_enc_detail_fmt">第 %1$s 扇区（共 %2$d 扇区）含私有密钥。已提取卡号 %3$s：仅校验卡号的读头可直接刷开；校验扇区密文的读头无法通过，建议保存后实测。</string>
 
-    <string name="verdict_cpu_banner">🔵 ISO-DEP CPU 卡 · 支持固定 UID + 自定义 APDU</string>
-    <string name="verdict_cpu_detail">标准 Type 4A CPU 卡（含 ATS 历史字节）。既可直接克隆固定 UID 应对常规读头，也可配置自定义 SELECT AID 与响应 APDU 进行息屏 HCE 交互。</string>
+    <string name="verdict_cpu_banner">ISO-DEP CPU 卡 · 支持卡号与自定义 APDU</string>
+    <string name="verdict_cpu_detail">标准 Type 4A 卡，可直接模拟固定 UID，也可在编辑页配置自定义 SELECT AID 与响应 APDU。</string>
 
-    <string name="verdict_rid08_banner">🔴 0x08 随机前缀冲突提醒 · 控制器协议限制</string>
-    <string name="verdict_rid08_detail">依据 ISO/IEC 14443-3 规范，首字节为 0x08 的 4 字节卡号保留给动态随机 RID，NFC 控制器固件会将其视为随机卡号而非固定 UID。</string>
+    <string name="verdict_rid08_banner">0x08 随机前缀受协议限制</string>
+    <string name="verdict_rid08_detail">ISO/IEC 14443-3 将首字节 0x08 的 4 字节卡号保留给动态随机 RID，NFC 控制器固件无法将其作为固定卡号输出。</string>
 
-    <string name="verdict_other_banner">🔵 已识别 NFC 标签 · 支持尝试模拟固定 UID</string>
-    <string name="verdict_other_detail">已提取标签 UID 与射频握手参数，可保存至卡包并贴近门禁读头测试固定卡号响应。</string>
+    <string name="verdict_other_banner">已识别 NFC 标签 · 支持尝试卡号模拟</string>
+    <string name="verdict_other_detail">已提取标签卡号与射频参数，可保存后贴近门禁读头实测。</string>
 
     <string name="label_uid_short">UID</string>
     <string name="label_atqa_short">ATQA</string>
     <string name="label_sak_short">SAK</string>
-    <string name="label_tech_short">协议栈</string>
+    <string name="label_tech_short">类型</string>
     <string name="label_card_name">卡片名称</string>
-    <string name="hint_card_name">例如：科技园 A 座闸机</string>
-    <string name="label_category">使用场景</string>
-    <string name="label_skin">金属材质</string>
-    <string name="label_slot_assign_fmt">分配槽位 [%1$d · %2$s]</string>
-    <string name="btn_save_and_activate">保存到卡包并激活</string>
+    <string name="hint_card_name">例如：公司门禁 / 单元门</string>
+    <string name="label_category">卡片分类</string>
+    <string name="label_slot_assign_fmt">槽位 %1$d（%2$s）</string>
+    <string name="btn_save_and_activate">保存并启用</string>
     <string name="default_scanned_card_name_fmt">门禁卡 %1$d</string>
 
     <!-- Card Editor Dialog -->
-    <string name="editor_title_edit">金属卡面定制 &amp; NCI / APDU 参数</string>
-    <string name="editor_title_new">手动创建门禁卡 / 自定义 HCE 卡</string>
-    <string name="label_slot_picker">物理键槽位 (1-9 / Alt+九宫格)</string>
-    <string name="label_uid_input">UID 卡号 (4 / 7 / 10 字节 HEX)</string>
+    <string name="editor_title_edit">编辑门禁卡</string>
+    <string name="editor_title_new">新建门禁卡</string>
+    <string name="label_slot_picker">快捷键槽位（1–9）</string>
+    <string name="label_uid_input">UID 卡号（4 / 7 / 10 字节 HEX）</string>
     <string name="hint_uid_input">A4:9E:3B:12</string>
-    <string name="label_atqa_input">ATQA (2字节 HEX)</string>
+    <string name="label_atqa_input">ATQA</string>
     <string name="hint_atqa_input">0400</string>
-    <string name="label_sak_input">SAK (1字节 HEX)</string>
+    <string name="label_sak_input">SAK</string>
     <string name="hint_sak_input">08</string>
-    <string name="label_sak_compat">NCI LA_SEL_INFO (0x32) 兼容策略</string>
-    <string name="sak_mode_auto">Auto (0x00)</string>
+    <string name="label_sak_compat">SAK 响应兼容模式（LA_SEL_INFO）</string>
+    <string name="sak_mode_auto">自动 (0x00)</string>
     <string name="sak_mode_isodep">ISO-DEP (0x20)</string>
-    <string name="sak_mode_raw">Raw SAK</string>
-    <string name="label_hce_section">自定义 HCE / APDU 规则（选填，供自建 CPU 读头息屏响应）</string>
-    <string name="label_custom_aid">SELECT AID (5-16字节 HEX)</string>
+    <string name="sak_mode_raw">原始 SAK</string>
+    <string name="label_hce_section">高级选项：自定义 HCE APDU（选填）</string>
+    <string name="label_custom_aid">SELECT AID（5–16字节 HEX）</string>
     <string name="hint_custom_aid">F0503236444F4F52</string>
-    <string name="label_custom_resp">响应 APDU (Response HEX)</string>
+    <string name="label_custom_resp">响应 APDU（HEX）</string>
     <string name="hint_custom_resp">5032365F4F4B9000</string>
-    <string name="btn_delete_card">删除卡片</string>
+    <string name="btn_delete_card">删除</string>
     <string name="btn_cancel">取消</string>
-    <string name="btn_save_apply">保存生效</string>
+    <string name="btn_save_apply">保存</string>
 
     <!-- Validation Errors -->
     <string name="err_name_empty">请输入卡片名称</string>
-    <string name="err_uid_invalid">UID 须为 4、7 或 10 字节合法十六进制（如 A49E3B12）</string>
-    <string name="err_uid_rid08">首字节为 0x08 的 4 字节 UID 与 ISO 14443-3 随机 RID 保留位冲突</string>
+    <string name="err_uid_invalid">UID 须为 4、7 或 10 字节十六进制（如 A49E3B12）</string>
+    <string name="err_uid_rid08">首字节为 0x08 的 4 字节 UID 与随机 RID 保留位冲突</string>
     <string name="err_atqa_invalid">ATQA 须为 2 字节（4 位十六进制，如 0400）</string>
     <string name="err_sak_invalid">SAK 须为 1 字节（2 位十六进制，如 08 或 20）</string>
     <string name="err_aid_invalid">AID 长度须为 5..16 字节（10..32 位偶数十六进制）</string>
-    <string name="err_apdu_resp_invalid">响应 APDU 须为偶数位合法十六进制（如 5032365F4F4B9000）</string>
+    <string name="err_apdu_resp_invalid">响应 APDU 须为偶数位十六进制（如 9000）</string>
 
     <!-- Delete Confirmation -->
-    <string name="delete_confirm_title">确认删除门禁卡？</string>
-    <string name="delete_confirm_msg_fmt">确定从 P26 卡包移除「[%1$d] %2$s」吗？</string>
-    <string name="delete_confirm_yes">确认删除</string>
+    <string name="delete_confirm_title">删除门禁卡</string>
+    <string name="delete_confirm_msg_fmt">确定删除「[%1$d] %2$s」吗？</string>
+    <string name="delete_confirm_yes">删除</string>
 
     <!-- Card Detail & NCI Logs Dialog -->
-    <string name="detail_title">ST21NFC 底层指令预览 &amp; 刷卡记录</string>
-    <string name="detail_btn_edit">编辑参数</string>
-    <string name="detail_section_nci">下发至 /dev/st21nfc 的 NCI 参数字节流</string>
-    <string name="detail_section_diag">标签协议与 M1 扇区诊断摘要</string>
-    <string name="detail_section_logs_fmt">最近射频刷卡记录（累计 %1$d 次）</string>
-    <string name="detail_logs_empty">暂无刷卡记录 · 亮屏或息屏贴近门禁读头将自动记录</string>
+    <string name="detail_title">卡片详情与记录</string>
+    <string name="detail_btn_edit">编辑</string>
+    <string name="detail_section_nci">当前下发 NCI 参数（ST21NFC）</string>
+    <string name="detail_section_diag">标签检测结果</string>
+    <string name="detail_section_logs_fmt">刷卡记录（累计 %1$d 次）</string>
+    <string name="detail_logs_empty">暂无刷卡记录</string>
 </resources>

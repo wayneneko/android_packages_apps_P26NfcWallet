@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Restrained semantic diagnostic status colors (Dark mode) -->
+    <color name="verdict_ok_bg">#FF163322</color>
+    <color name="verdict_ok_fg">#FFA8DAB5</color>
+
+    <color name="verdict_warn_bg">#FF382A14</color>
+    <color name="verdict_warn_fg">#FFF5CB86</color>
+
+    <color name="verdict_info_bg">#FF182C46</color>
+    <color name="verdict_info_fg">#FFB4C8F0</color>
+
+    <color name="verdict_err_bg">#FF3F1D1B</color>
+    <color name="verdict_err_fg">#FFF2B8B5</color>
+</resources>

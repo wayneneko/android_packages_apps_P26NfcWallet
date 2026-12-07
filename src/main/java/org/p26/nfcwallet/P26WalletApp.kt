@@ -7,19 +7,20 @@ package org.p26.nfcwallet
 
 import android.app.Application
 import android.content.Context
+import com.google.android.material.color.DynamicColors
 import org.p26.nfcwallet.data.CardRepository
 
 /**
  * Direct-Boot-aware [Application] entry point for `P26NfcWallet`.
  *
- * Pre-warms the Device-Protected [CardRepository] singleton during process startup (including
- * `LOCKED_BOOT_COMPLETED` before credential unlock) while keeping zero compile-time coupling
- * to NFC/UI subpackages so components can initialize independently.
+ * Applies Material You dynamic colors across activities when available and pre-warms
+ * the Device-Protected [CardRepository] singleton during startup.
  */
 class P26WalletApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        DynamicColors.applyToActivitiesIfAvailable(this)
         CardRepository.getInstance(this)
     }
 

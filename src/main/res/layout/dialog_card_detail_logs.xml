@@ -11,15 +11,14 @@
     android:background="@drawable/bg_dialog_surface"
     android:orientation="vertical">
 
-    <!-- Top BB10 Header -->
+    <!-- Clean Material 3 Header -->
     <LinearLayout
         android:id="@+id/detailDialogHeader"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_bb10_header"
+        android:layout_height="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="18dp"
         android:paddingEnd="10dp">
 
         <TextView
@@ -28,43 +27,44 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:singleLine="true"
             android:text="@string/detail_title"
-            android:textColor="@color/text_primary"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDetailEdit"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_bb10_bevel_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:singleLine="true"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/detail_btn_edit"
-            android:textColor="@color/accent_gold_bright"
-            android:textSize="10.5sp" />
+            android:textSize="12.5sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDetailClose"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:background="@drawable/bg_bb10_bevel_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:singleLine="true"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/scan_btn_close"
-            android:textColor="@color/text_secondary"
-            android:textSize="10.5sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12.5sp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
 
     <!-- Scrollable Inspector & Logs Body -->
     <androidx.core.widget.NestedScrollView
@@ -72,7 +72,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:defaultFocusHighlightEnabled="false"
         android:fadeScrollbars="false"
+        android:focusable="false"
         android:overScrollMode="ifContentScrolls"
         android:scrollbars="vertical">
 
@@ -80,23 +82,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="11dp">
+            android:padding="16dp">
 
             <!-- Section 1: Exact NCI Bytes Sent to /dev/st21nfc -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/detail_section_nci"
-                android:textColor="@color/accent_emerald"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_panel_inset"
-                android:padding="8dp"
+                android:padding="12dp"
                 android:scrollbars="none">
 
                 <TextView
@@ -105,45 +107,45 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="2dp"
-                    android:textColor="#FFD1FAE5"
+                    android:textColor="?attr/colorOnSurface"
                     android:textIsSelectable="true"
-                    android:textSize="10.2sp" />
+                    android:textSize="11sp" />
             </HorizontalScrollView>
 
-            <!-- Section 2: M1 Sector Diagnosis Summary -->
+            <!-- Section 2: Tag Diagnosis Summary -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/detail_section_diag"
-                android:textColor="@color/accent_sky_bright"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_panel_inset"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:padding="12dp">
 
                 <TextView
                     android:id="@+id/tvDetailDiagHeadline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_primary"
-                    android:textSize="11.2sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="12.8sp" />
 
                 <TextView
                     android:id="@+id/tvDetailDiagSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="4dp"
                     android:lineSpacingExtra="2dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="10.5sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11.8sp" />
             </LinearLayout>
 
             <!-- Section 3: Recent TapLogEntry Timestamps -->
@@ -151,19 +153,19 @@
                 android:id="@+id/tvDetailLogsHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:textColor="@color/accent_gold_bright"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
 
             <LinearLayout
                 android:id="@+id/detailLogsContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_panel_inset"
                 android:orientation="vertical"
-                android:padding="8dp" />
+                android:padding="12dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

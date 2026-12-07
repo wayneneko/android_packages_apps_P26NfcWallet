@@ -12,15 +12,14 @@
     android:background="@drawable/bg_dialog_surface"
     android:orientation="vertical">
 
-    <!-- Top Dialog BB10 Header -->
+    <!-- Clean Material 3 Dialog Header -->
     <LinearLayout
         android:id="@+id/scanDialogHeader"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_bb10_header"
+        android:layout_height="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="18dp"
         android:paddingEnd="10dp">
 
         <TextView
@@ -29,51 +28,54 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:singleLine="true"
             android:text="@string/scan_title_enroll"
-            android:textColor="@color/text_primary"
-            android:textSize="12.8sp"
-            android:textStyle="bold" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnToggleManualMode"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_bb10_bevel_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:singleLine="true"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/scan_toggle_manual_enter"
-            android:textColor="@color/accent_sky_bright"
-            android:textSize="10.5sp" />
+            android:textSize="12.5sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnScanClose"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="26dp"
-            android:background="@drawable/bg_bb10_bevel_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:singleLine="true"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/scan_btn_close"
-            android:textColor="@color/text_secondary"
-            android:textSize="10.5sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12.5sp" />
     </LinearLayout>
 
-    <!-- Constrained Scrollable Body -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
+
+    <!-- Scrollable Body -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scanScrollBody"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:defaultFocusHighlightEnabled="false"
         android:fadeScrollbars="false"
+        android:focusable="false"
         android:overScrollMode="ifContentScrolls"
         android:scrollbars="vertical">
 
@@ -81,9 +83,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="11dp">
+            android:padding="16dp">
 
-            <!-- Waiting for NFC Tag Box -->
+            <!-- 1. Waiting for NFC Tag Box -->
             <LinearLayout
                 android:id="@+id/layoutScanWaiting"
                 android:layout_width="match_parent"
@@ -91,25 +93,25 @@
                 android:background="@drawable/bg_panel_inset"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="20dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_qs_nfc_card"
-                    app:tint="@color/accent_emerald" />
+                    app:tint="?attr/colorPrimary" />
 
                 <TextView
                     android:id="@+id/tvScanWaitingPrompt"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="@string/scan_waiting_prompt"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12.2sp"
-                    android:textStyle="bold" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="13.5sp" />
 
                 <TextView
                     android:id="@+id/tvScanWaitingSub"
@@ -118,40 +120,39 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:text="@string/scan_waiting_sub"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10.5sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Scanned Tag Diagnostic Readout Panel -->
+            <!-- 2. Scanned Tag Diagnostic Readout Panel -->
             <LinearLayout
                 android:id="@+id/layoutScanResult"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_panel_inset"
                 android:orientation="vertical"
-                android:padding="9dp"
+                android:padding="12dp"
                 android:visibility="gone">
 
                 <TextView
                     android:id="@+id/tvVerdictBanner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="8dp"
-                    android:paddingBottom="5dp"
-                    android:textColor="@color/accent_emerald"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="10dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="6dp"
+                    android:textSize="12.5sp" />
 
                 <!-- 4-Column Monospace RF Params Grid -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:background="#66000000"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal"
-                    android:padding="7dp">
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -162,19 +163,19 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
                             android:text="@string/label_uid_short"
-                            android:textColor="@color/text_dim"
-                            android:textSize="9.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="10.5sp" />
 
                         <TextView
                             android:id="@+id/tvReadoutUid"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
                             android:fontFamily="monospace"
                             android:singleLine="true"
-                            android:textColor="@color/accent_gold_bright"
-                            android:textSize="10.8sp"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -187,19 +188,19 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
                             android:text="@string/label_atqa_short"
-                            android:textColor="@color/text_dim"
-                            android:textSize="9.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="10.5sp" />
 
                         <TextView
                             android:id="@+id/tvReadoutAtqa"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
                             android:fontFamily="monospace"
                             android:singleLine="true"
-                            android:textColor="@color/text_primary"
-                            android:textSize="10.8sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -211,44 +212,44 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
                             android:text="@string/label_sak_short"
-                            android:textColor="@color/text_dim"
-                            android:textSize="9.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="10.5sp" />
 
                         <TextView
                             android:id="@+id/tvReadoutSak"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
                             android:fontFamily="monospace"
                             android:singleLine="true"
-                            android:textColor="@color/text_primary"
-                            android:textSize="10.8sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.2"
+                        android:layout_weight="1.15"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
                             android:text="@string/label_tech_short"
-                            android:textColor="@color/text_dim"
-                            android:textSize="9.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="10.5sp" />
 
                         <TextView
                             android:id="@+id/tvReadoutTech"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
                             android:ellipsize="end"
                             android:fontFamily="monospace"
                             android:singleLine="true"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="10.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -256,20 +257,20 @@
                     android:id="@+id/tvVerdictDetail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:lineSpacingExtra="2dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="10.8sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11.8sp" />
             </LinearLayout>
 
-            <!-- Manual UID / Custom HCE Input Section -->
+            <!-- 3. Manual UID / Custom HCE Input Section -->
             <LinearLayout
                 android:id="@+id/layoutManualEntry"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_panel_inset"
                 android:orientation="vertical"
-                android:padding="9dp"
+                android:padding="12dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -288,45 +289,44 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_uid_input"
-                            android:textColor="@color/text_muted"
-                            android:textSize="10.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/etManualUid"
                             android:layout_width="match_parent"
-                            android:layout_height="34dp"
-                            android:layout_marginTop="3dp"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="4dp"
                             android:background="@drawable/bg_input_field"
                             android:fontFamily="monospace"
                             android:hint="@string/hint_uid_input"
                             android:imeOptions="actionNext"
                             android:inputType="textNoSuggestions|textCapCharacters"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:singleLine="true"
-                            android:textColor="@color/accent_gold_bright"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="11.5sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOutline"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <TextView
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnGenerateRandomUid"
+                        style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
+                        android:layout_height="38dp"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_bb10_bevel_btn"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:singleLine="true"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
                         android:text="@string/scan_btn_gen_uid"
-                        android:textColor="@color/accent_amber_soft"
-                        android:textSize="10.2sp" />
+                        android:textSize="11.5sp"
+                        app:cornerRadius="10dp" />
 
                     <LinearLayout
-                        android:layout_width="68dp"
+                        android:layout_width="64dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:orientation="vertical">
@@ -335,30 +335,30 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_atqa_short"
-                            android:textColor="@color/text_muted"
-                            android:textSize="10.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/etManualAtqa"
                             android:layout_width="match_parent"
-                            android:layout_height="34dp"
-                            android:layout_marginTop="3dp"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="4dp"
                             android:background="@drawable/bg_input_field"
                             android:fontFamily="monospace"
                             android:hint="@string/hint_atqa_input"
                             android:imeOptions="actionNext"
                             android:inputType="textNoSuggestions|textCapCharacters"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:singleLine="true"
                             android:text="0400"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="11.5sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOutline"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
-                        android:layout_width="54dp"
+                        android:layout_width="52dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:orientation="vertical">
@@ -367,26 +367,26 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_sak_short"
-                            android:textColor="@color/text_muted"
-                            android:textSize="10.2sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/etManualSak"
                             android:layout_width="match_parent"
-                            android:layout_height="34dp"
-                            android:layout_marginTop="3dp"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="4dp"
                             android:background="@drawable/bg_input_field"
                             android:fontFamily="monospace"
                             android:hint="@string/hint_sak_input"
                             android:imeOptions="actionNext"
                             android:inputType="textNoSuggestions|textCapCharacters"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:singleLine="true"
                             android:text="08"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="11.5sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOutline"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -394,7 +394,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -407,31 +407,31 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_custom_aid"
-                            android:textColor="@color/accent_sky_bright"
-                            android:textSize="10sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/etManualAid"
                             android:layout_width="match_parent"
-                            android:layout_height="32dp"
-                            android:layout_marginTop="2dp"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="4dp"
                             android:background="@drawable/bg_input_field"
                             android:fontFamily="monospace"
                             android:hint="@string/hint_custom_aid"
                             android:imeOptions="actionNext"
                             android:inputType="textNoSuggestions|textCapCharacters"
-                            android:paddingStart="7dp"
-                            android:paddingEnd="7dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:singleLine="true"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="10.8sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOutline"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -439,114 +439,83 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/label_custom_resp"
-                            android:textColor="@color/accent_emerald"
-                            android:textSize="10sp" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
                         <EditText
                             android:id="@+id/etManualResp"
                             android:layout_width="match_parent"
-                            android:layout_height="32dp"
-                            android:layout_marginTop="2dp"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="4dp"
                             android:background="@drawable/bg_input_field"
                             android:fontFamily="monospace"
                             android:hint="@string/hint_custom_resp"
                             android:imeOptions="actionDone"
                             android:inputType="textNoSuggestions|textCapCharacters"
-                            android:paddingStart="7dp"
-                            android:paddingEnd="7dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:singleLine="true"
-                            android:textColor="@color/accent_emerald_soft"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="10.8sp" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOutline"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Card Metadata Customization Form (Shown when scanned OR in manual mode) -->
+            <!-- 4. Card Name & Category Form -->
             <LinearLayout
                 android:id="@+id/layoutEnrollForm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <!-- Name + Category Horizontal Split -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_card_name"
-                            android:textColor="@color/text_muted"
-                            android:textSize="10.2sp" />
-
-                        <EditText
-                            android:id="@+id/etScanCardName"
-                            android:layout_width="match_parent"
-                            android:layout_height="34dp"
-                            android:layout_marginTop="3dp"
-                            android:background="@drawable/bg_input_field"
-                            android:hint="@string/hint_card_name"
-                            android:imeOptions="actionDone"
-                            android:inputType="text"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:singleLine="true"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_dim"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- 4 Category Selector Pills -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:text="@string/label_card_name"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11.5sp" />
+
+                <EditText
+                    android:id="@+id/etScanCardName"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="@string/hint_card_name"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:singleLine="true"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOutline"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     android:text="@string/label_category"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10.2sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="11.5sp" />
 
                 <LinearLayout
                     android:id="@+id/scanCategoryContainer"
                     android:layout_width="match_parent"
-                    android:layout_height="30dp"
-                    android:layout_marginTop="3dp"
-                    android:orientation="horizontal" />
-
-                <!-- 5 Metallic Skin Swatches -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="@string/label_skin"
-                    android:textColor="@color/text_muted"
-                    android:textSize="10.2sp" />
-
-                <LinearLayout
-                    android:id="@+id/scanSkinSwatchesContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="32dp"
-                    android:layout_marginTop="3dp"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="4dp"
                     android:orientation="horizontal" />
 
                 <TextView
                     android:id="@+id/tvScanFormError"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:textColor="@color/accent_rose"
-                    android:textSize="10.8sp"
+                    android:layout_marginTop="8dp"
+                    android:textColor="?attr/colorError"
+                    android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -556,18 +525,17 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/border_subtle" />
+        android:background="?attr/colorOutlineVariant" />
 
     <!-- Bottom Sticky Action Footer -->
     <LinearLayout
         android:id="@+id/scanDialogFooter"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:background="#FF0F131A"
+        android:layout_height="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="18dp"
+        android:paddingEnd="14dp">
 
         <TextView
             android:id="@+id/tvScanAssignedSlot"
@@ -575,27 +543,23 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="monospace"
             android:singleLine="true"
-            android:textColor="@color/accent_gold_bright"
-            android:textSize="10.8sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveScannedCard"
+            style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_bb10_bevel_btn"
-            android:clickable="true"
+            android:layout_height="38dp"
             android:enabled="false"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:singleLine="true"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:text="@string/btn_save_and_activate"
-            android:textColor="@color/accent_emerald"
-            android:textSize="11.8sp"
-            android:textStyle="bold" />
+            android:textSize="13sp"
+            app:cornerRadius="19dp" />
     </LinearLayout>
 
 </view>
