@@ -5,10 +5,10 @@
 -->
 <resources>
     <!-- Core Manifest & Service Labels -->
-    <string name="app_name">P26 Pass</string>
+    <string name="app_name">Access Cards</string>
     <string name="qs_tile_label">Access Card</string>
-    <string name="apdu_service_desc">P26 Custom Access Card HCE Service</string>
-    <string name="apdu_aid_group_desc">P26 Custom CPU Access Card AID</string>
+    <string name="apdu_service_desc">Custom Access Card HCE Service</string>
+    <string name="apdu_aid_group_desc">Custom CPU Access Card AID</string>
 
     <!-- Top App Bar & Master Switch -->
     <string name="btn_diagnose">Diagnose</string>
@@ -104,13 +104,14 @@
     <string name="hint_card_name">e.g. Office Gate</string>
     <string name="label_category">Category</string>
     <string name="label_slot_assign_fmt">Slot %1$d (%2$s)</string>
+    <string name="label_slot_assign_plain_fmt">Slot %1$d</string>
     <string name="btn_save_and_activate">Save &amp; Enable</string>
     <string name="default_scanned_card_name_fmt">Card %1$d</string>
 
     <!-- Card Editor Dialog -->
     <string name="editor_title_edit">Edit Access Card</string>
     <string name="editor_title_new">New Access Card</string>
-    <string name="label_slot_picker">Shortcut Slot (1–9)</string>
+    <string name="label_slot_picker">Card Slot (1–9)</string>
     <string name="label_uid_input">UID (4 / 7 / 10 Bytes HEX)</string>
     <string name="hint_uid_input">A4:9E:3B:12</string>
     <string name="label_atqa_input">ATQA</string>
@@ -147,7 +148,7 @@
     <!-- Card Detail & NCI Logs Dialog -->
     <string name="detail_title">Card Details &amp; History</string>
     <string name="detail_btn_edit">Edit</string>
-    <string name="detail_section_nci">Active NCI Parameters (ST21NFC)</string>
+    <string name="detail_section_nci">Active NCI Controller Parameters</string>
     <string name="detail_section_diag">Tag Diagnostic</string>
     <string name="detail_section_logs_fmt">Tap History (%1$d total)</string>
     <string name="detail_logs_empty">No tap history yet</string>

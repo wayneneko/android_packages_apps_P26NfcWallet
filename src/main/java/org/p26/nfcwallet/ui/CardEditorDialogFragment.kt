@@ -225,7 +225,7 @@ class CardEditorDialogFragment : DialogFragment() {
         slotButtons.forEach { (slot, btn) ->
             CardUiPalette.styleSelectablePill(btn, selected = (slot == selectedSlot), cornerDp = 9f)
         }
-        tvSlotHint.text = CardUiPalette.slotBadgeText(selectedSlot, includeAltPrefix = true)
+        tvSlotHint.text = CardUiPalette.slotBadgeText(requireContext(), selectedSlot, includeAltPrefix = true)
 
         categoryButtons.forEach { (cat, btn) ->
             CardUiPalette.styleSelectablePill(btn, selected = (cat == selectedCategory), cornerDp = 10f)

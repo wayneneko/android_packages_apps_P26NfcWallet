@@ -5,10 +5,10 @@
 -->
 <resources>
     <!-- Core Manifest & Service Labels -->
-    <string name="app_name">P26 卡包</string>
+    <string name="app_name">门禁卡</string>
     <string name="qs_tile_label">门禁卡</string>
-    <string name="apdu_service_desc">P26 自定义门禁卡 HCE 服务</string>
-    <string name="apdu_aid_group_desc">P26 自定义 CPU 门禁卡 AID</string>
+    <string name="apdu_service_desc">门禁卡自定义 HCE 服务</string>
+    <string name="apdu_aid_group_desc">自定义 CPU 门禁卡 AID</string>
 
     <!-- Top App Bar & Master Switch -->
     <string name="btn_diagnose">读卡诊断</string>
@@ -104,13 +104,14 @@
     <string name="hint_card_name">例如：公司门禁 / 单元门</string>
     <string name="label_category">卡片分类</string>
     <string name="label_slot_assign_fmt">槽位 %1$d（%2$s）</string>
+    <string name="label_slot_assign_plain_fmt">槽位 %1$d</string>
     <string name="btn_save_and_activate">保存并启用</string>
     <string name="default_scanned_card_name_fmt">门禁卡 %1$d</string>
 
     <!-- Card Editor Dialog -->
     <string name="editor_title_edit">编辑门禁卡</string>
     <string name="editor_title_new">新建门禁卡</string>
-    <string name="label_slot_picker">快捷键槽位（1–9）</string>
+    <string name="label_slot_picker">卡片槽位（1–9）</string>
     <string name="label_uid_input">UID 卡号（4 / 7 / 10 字节 HEX）</string>
     <string name="hint_uid_input">A4:9E:3B:12</string>
     <string name="label_atqa_input">ATQA</string>
@@ -147,7 +148,7 @@
     <!-- Card Detail & NCI Logs Dialog -->
     <string name="detail_title">卡片详情与记录</string>
     <string name="detail_btn_edit">编辑</string>
-    <string name="detail_section_nci">当前下发 NCI 参数（ST21NFC）</string>
+    <string name="detail_section_nci">当前下发 NCI 控制器参数</string>
     <string name="detail_section_diag">标签检测结果</string>
     <string name="detail_section_logs_fmt">刷卡记录（累计 %1$d 次）</string>
     <string name="detail_logs_empty">暂无刷卡记录</string>

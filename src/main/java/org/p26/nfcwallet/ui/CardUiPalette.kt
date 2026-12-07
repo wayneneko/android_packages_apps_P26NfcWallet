@@ -6,6 +6,7 @@
 package org.p26.nfcwallet.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.format.DateFormat
@@ -55,14 +56,18 @@ object CardUiPalette {
 
     private val SLOT_TO_P26_LETTER = arrayOf("", "W", "E", "R", "S", "D", "F", "Z", "X", "C")
 
+    fun hasPhysicalQwertyKeyboard(context: Context): Boolean =
+        context.resources.configuration.keyboard == Configuration.KEYBOARD_QWERTY
+
     fun p26LetterForSlot(slot: Int): String =
         if (slot in 1..9) SLOT_TO_P26_LETTER[slot] else ""
 
-    fun slotBadgeText(slot: Int, includeAltPrefix: Boolean = true): String {
+    fun slotBadgeText(context: Context, slot: Int, includeAltPrefix: Boolean = true): String {
         val letter = p26LetterForSlot(slot)
+        val showAltHint = includeAltPrefix && hasPhysicalQwertyKeyboard(context) && letter.isNotEmpty()
         return when {
-            letter.isEmpty() -> "$slot"
-            includeAltPrefix -> "$slot · Alt+$letter"
+            showAltHint -> "$slot · Alt+$letter"
+            includeAltPrefix -> "#$slot"
             else -> "[$slot]"
         }
     }
@@ -213,7 +218,7 @@ object CardUiPalette {
         val histSpaced = histBytes.joinToString(" ") { String.format(Locale.US, "%02X", it.toInt() and 0xFF) }
 
         return buildString {
-            appendLine("// Slot [${card.slotNumber}] ${card.name} -> /dev/st21nfc")
+            appendLine("// Slot [${card.slotNumber}] ${card.name} -> NFCC (NCI 2.0)")
             appendLine("overwriteRoutingTable(DH = 0x00)")
             appendLine("emulateNfcTechnologyATag(enable = true)")
             appendLine("> CORE_SET_CONFIG_CMD (20 02 ...)")
@@ -320,7 +325,7 @@ object CardUiPalette {
             val usableWidth = (wm.bounds.width() - insetLeft - insetRight).coerceAtLeast(1)
             val usableHeight = (wm.bounds.height() - insetTop - insetBottom)
                 .coerceAtLeast(minDialogHeightPx)
-            val targetWidth = (usableWidth * 0.93f).toInt()
+            val targetWidth = minOf((usableWidth * 0.93f).toInt(), (464f * density).toInt())
             val targetMaxHeight = (usableHeight - verticalMarginPx).coerceAtLeast(minDialogHeightPx)
 
             dialogRoot.maxDialogHeightPx = targetMaxHeight

@@ -399,9 +399,13 @@ class ScanCardDialogFragment : DialogFragment() {
             return
         }
         btnSaveCard.visibility = View.VISIBLE
+        val ctx = requireContext()
         val letter = CardUiPalette.p26LetterForSlot(assignedSlot)
-        val keyDesc = if (letter.isNotEmpty()) "Alt+$letter" else "$assignedSlot"
-        tvAssignedSlot.text = getString(R.string.label_slot_assign_fmt, assignedSlot, keyDesc)
+        tvAssignedSlot.text = if (CardUiPalette.hasPhysicalQwertyKeyboard(ctx) && letter.isNotEmpty()) {
+            getString(R.string.label_slot_assign_fmt, assignedSlot, "Alt+$letter")
+        } else {
+            getString(R.string.label_slot_assign_plain_fmt, assignedSlot)
+        }
     }
 
     private fun setSaveEnabled(enabled: Boolean) {

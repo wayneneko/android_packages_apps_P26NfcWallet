@@ -137,7 +137,7 @@ class CardDetailLogsDialogFragment : DialogFragment() {
         logs: List<TapLogEntry>,
     ) {
         val ctx = requireContext()
-        tvTitle.text = "${CardUiPalette.slotBadgeText(card.slotNumber, includeAltPrefix = false)} ${card.name}"
+        tvTitle.text = "${CardUiPalette.slotBadgeText(ctx, card.slotNumber, includeAltPrefix = false)} ${card.name}"
         tvNciBytes.text = CardUiPalette.buildNciInspectorText(card, isPaused)
 
         val formattedUid = try {
