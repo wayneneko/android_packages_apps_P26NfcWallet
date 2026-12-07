@@ -370,6 +370,15 @@ class WalletMainActivity : AppCompatActivity() {
                 switchChecked = false
                 switchEnabled = true
             }
+            status != null && !status.lastAppliedOk && status.statusMessage.isNotBlank() -> {
+                bgColor = errorContainer
+                titleColor = onErrorContainer
+                subColor = onErrorContainer
+                titleText = getString(R.string.master_title_empty)
+                defaultSubtitle = status.statusMessage
+                switchChecked = false
+                switchEnabled = true
+            }
             else -> {
                 bgColor = primaryContainer
                 titleColor = onPrimaryContainer

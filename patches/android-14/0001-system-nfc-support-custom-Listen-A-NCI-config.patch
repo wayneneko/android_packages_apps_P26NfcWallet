@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000001 Mon Sep 17 00:00:00 2001
+From: Access Cards Contributors <noreply@android.com>
+Date: Mon, 7 Dec 2026 23:55:00 +0800
+Subject: [PATCH 1/2] libnfc-nci: Support upper-layer custom Listen-A NCI
+ configuration lock
+
+Backports AOSP's `NFA_SetCustomConfig(bool)` flag to Android 14 `system/nfc`
+so `nfa_dm_set_rf_listen_mode_config()` does not overwrite custom host-set
+Listen-A NCI parameters (`LA_BIT_FRAME_SDD` `0x30`, `LA_PLATFORM_CONFIG` `0x31`,
+`LA_SEL_INFO` `0x32`, and `LA_NFCID1` `0x33`) whenever RF discovery restarts.
+
+Target repository: `system/nfc` (Android 14 AOSP / LineageOS 21.0)
+Apply with: `git -C system/nfc apply -3 <this_patch>`
+---
+ src/nfa/dm/nfa_dm_api.cc      | 13 +++++++++++++
+ src/nfa/dm/nfa_dm_discover.cc | 20 +++++++++++---------
+ src/nfa/include/nfa_api.h     | 11 +++++++++++
+ src/nfa/include/nfa_dm_int.h  |  3 +++
+ 4 files changed, 38 insertions(+), 9 deletions(-)
+
+diff --git a/src/nfa/dm/nfa_dm_api.cc b/src/nfa/dm/nfa_dm_api.cc
+--- a/src/nfa/dm/nfa_dm_api.cc
++++ b/src/nfa/dm/nfa_dm_api.cc
+@@ -1290,3 +1290,16 @@ tNFA_STATUS NFA_SendRawVsCommand(uint8_t oid, uint8_t cmd_params_len,
+ 
+   return (NFA_STATUS_FAILED);
+ }
++
++/*******************************************************************************
++**
++** Function:        NFA_SetCustomConfig
++**
++** Description:     Allow upper layer to lock custom NCI Listen-A parameters
++**
++** Returns:         none
++**
++*******************************************************************************/
++void NFA_SetCustomConfig(bool status) {
++  nfa_dm_cb.custom_config = status;
++}
+diff --git a/src/nfa/dm/nfa_dm_discover.cc b/src/nfa/dm/nfa_dm_discover.cc
+--- a/src/nfa/dm/nfa_dm_discover.cc
++++ b/src/nfa/dm/nfa_dm_discover.cc
+@@ -378,15 +378,17 @@ static tNFA_STATUS nfa_dm_set_rf_listen_mode_config(
+    * DH will only add RF parameters for itself.
+    * In this case, we must program LA_SEL_INFO for DH techs only
+    */
+-  UINT8_TO_STREAM(p, NFC_PMID_LA_BIT_FRAME_SDD);
+-  UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_BIT_FRAME_SDD);
+-  UINT8_TO_STREAM(p, 0x04);
+-  UINT8_TO_STREAM(p, NFC_PMID_LA_PLATFORM_CONFIG);
+-  UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_PLATFORM_CONFIG);
+-  UINT8_TO_STREAM(p, platform);
+-  UINT8_TO_STREAM(p, NFC_PMID_LA_SEL_INFO);
+-  UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_SEL_INFO);
+-  UINT8_TO_STREAM(p, sens_info);
++  if (!nfa_dm_cb.custom_config) {
++    UINT8_TO_STREAM(p, NFC_PMID_LA_BIT_FRAME_SDD);
++    UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_BIT_FRAME_SDD);
++    UINT8_TO_STREAM(p, 0x04);
++    UINT8_TO_STREAM(p, NFC_PMID_LA_PLATFORM_CONFIG);
++    UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_PLATFORM_CONFIG);
++    UINT8_TO_STREAM(p, platform);
++    UINT8_TO_STREAM(p, NFC_PMID_LA_SEL_INFO);
++    UINT8_TO_STREAM(p, NCI_PARAM_LEN_LA_SEL_INFO);
++    UINT8_TO_STREAM(p, sens_info);
++  }
+ 
+   /* for Listen B */
+diff --git a/src/nfa/include/nfa_api.h b/src/nfa/include/nfa_api.h
+--- a/src/nfa/include/nfa_api.h
++++ b/src/nfa/include/nfa_api.h
+@@ -1360,4 +1360,15 @@ extern tNFA_STATUS NFA_SendRawVsCommand(uint8_t oid, uint8_t cmd_params_len,
+                                         uint8_t* p_cmd_params,
+                                         tNFA_VSC_CBACK* p_cback);
+ 
++/*******************************************************************************
++**
++** Function:        NFA_SetCustomConfig
++**
++** Description:     Allow upper layer to lock custom NCI Listen-A parameters
++**
++** Returns:         none
++**
++*******************************************************************************/
++extern void NFA_SetCustomConfig(bool status);
++
+ #endif /* NFA_API_H */
+diff --git a/src/nfa/include/nfa_dm_int.h b/src/nfa/include/nfa_dm_int.h
+--- a/src/nfa/include/nfa_dm_int.h
++++ b/src/nfa/include/nfa_dm_int.h
+@@ -575,6 +575,9 @@ typedef struct {
+   uint8_t pending_power_state; /* pending screen state change received in
+                                   LISTEN_ACTIVE state which needs to be applied
+                                   after current transaction is completed*/
++
++  /* True while upper layer owns custom Listen-A NCI parameters */
++  bool custom_config;
+ } tNFA_DM_CB;
+ 
+ /* Internal function prototypes */
+-- 
+2.43.0

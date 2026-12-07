@@ -1,0 +1,410 @@
+From 0000000000000000000000000000000000000002 Mon Sep 17 00:00:00 2001
+From: Access Cards Contributors <noreply@android.com>
+Date: Mon, 7 Dec 2026 23:56:00 +0800
+Subject: [PATCH 2/2] NfcNci: Expose privileged Listen-A UID emulation provider
+ for Android 14
+
+Exposes Listen-A fixed-UID NCI configuration (`0x85`, `0x30`, `0x31`, `0x32`,
+`0x33`, `0x58`, `0x59`) and DH routing override inside `com.android.nfc` via a
+`WRITE_SECURE_SETTINGS`-gated Direct-Boot-aware `ContentProvider`
+(`content://com.android.nfc.listen_a_ext`), requiring zero modifications to
+`frameworks/base` (`INfcAdapter.aidl`) and zero `@SystemApi` signature updates.
+
+Target repository: `packages/apps/Nfc` (Android 14 AOSP / LineageOS 21.0)
+Apply with: `git -C packages/apps/Nfc apply -3 <this_patch>`
+---
+ AndroidManifest.xml                           |   8 ++
+ nci/jni/NativeNfcManager.cpp                  |  40 ++++++
+ nci/jni/RoutingManager.cpp                    |  25 ++++
+ nci/jni/RoutingManager.h                      |   3 +
+ .../android/nfc/dhimpl/NativeNfcManager.java  |  18 +++
+ src/com/android/nfc/DeviceHost.java           |   5 +
+ .../android/nfc/ListenAExtensionProvider.java | 118 ++++++++++++++++++
+ src/com/android/nfc/NfcService.java           |  82 ++++++++++++
+ 8 files changed, 299 insertions(+)
+ create mode 100644 src/com/android/nfc/ListenAExtensionProvider.java
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -165,5 +165,13 @@
+             android:authorities="com.android.nfc.fileprovider"
+             android:grantUriPermissions="true"
+             android:exported="false" />
++
++        <provider
++            android:name=".ListenAExtensionProvider"
++            android:authorities="com.android.nfc.listen_a_ext"
++            android:directBootAware="true"
++            android:exported="true"
++            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
++
+     </application>
+ </manifest>
+diff --git a/nci/jni/NativeNfcManager.cpp b/nci/jni/NativeNfcManager.cpp
+--- a/nci/jni/NativeNfcManager.cpp
++++ b/nci/jni/NativeNfcManager.cpp
+@@ -2080,6 +2080,40 @@ static jboolean nfcManager_doSetNfceePowerAndLinkCtrl(JNIEnv* e, jobject o,
+   return (status == NFA_STATUS_OK);
+ }
+ 
++static void nfcManager_setNciConfig(JNIEnv* e, jobject o, jint param_id,
++                                    jbyteArray param, jint length,
++                                    jboolean custom) {
++  if (sIsShuttingDown || param == nullptr) return;
++  ScopedByteArrayRO bytes(e, param);
++  uint8_t* buf =
++      const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(&bytes[0]));
++
++  NFA_SetCustomConfig(custom);
++
++  {
++    SyncEventGuard guard(gNfaSetConfigEvent);
++    android::gMutexConfig.lock();
++    tNFA_STATUS nfaStat = NFA_SetConfig(param_id, length, buf);
++    if (nfaStat == NFA_STATUS_OK) {
++      gNfaSetConfigEvent.wait(2000);
++    } else {
++      LOG(ERROR) << StringPrintf("%s: NFA_SetConfig(0x%X) failed: 0x%X",
++                                 __func__, param_id, nfaStat);
++    }
++    android::gMutexConfig.unlock();
++  }
++}
++
++static void nfcManager_setListenADhRouting(JNIEnv* e, jobject o,
++                                           jboolean forceDh) {
++  if (sIsShuttingDown) return;
++  RoutingManager::getInstance().setListenADhRouting(forceDh == JNI_TRUE);
++}
++
++static jboolean nfcManager_isListenARoutedToDh(JNIEnv* e, jobject o) {
++  if (sIsShuttingDown) return JNI_FALSE;
++  return RoutingManager::getInstance().isListenARoutedToDh() ? JNI_TRUE
++                                                             : JNI_FALSE;
++}
++
+ /*****************************************************************************
+ **
+ ** JNI functions for android-4.0.1_r1
+@@ -2160,6 +2194,12 @@ static JNINativeMethod gMethods[] = {
+ 
+     {"doSetNfceePowerAndLinkCtrl", "(Z)V",
+      (void*)nfcManager_doSetNfceePowerAndLinkCtrl},
++
++    {"setNciConfig", "(I[BIZ)V", (void*)nfcManager_setNciConfig},
++
++    {"doSetListenADhRouting", "(Z)V", (void*)nfcManager_setListenADhRouting},
++
++    {"doIsListenARoutedToDh", "()Z", (void*)nfcManager_isListenARoutedToDh},
+ };
+ 
+ /*******************************************************************************
+diff --git a/nci/jni/RoutingManager.cpp b/nci/jni/RoutingManager.cpp
+--- a/nci/jni/RoutingManager.cpp
++++ b/nci/jni/RoutingManager.cpp
+@@ -880,6 +880,31 @@ void RoutingManager::updateRoutingTable() {
+   LOG(DEBUG) << fn << ":(exit)";
+ }
+ 
++void RoutingManager::setListenADhRouting(bool forceDh) {
++  mForceListenADh = forceDh;
++  if (forceDh) {
++    mDefaultOffHostRoute = NFC_DH_ID;
++    mDefaultEe = NFC_DH_ID;
++    mDefaultIsoDepRoute = NFC_DH_ID;
++  } else {
++    mDefaultOffHostRoute =
++        NfcConfig::getUnsigned(NAME_DEFAULT_OFFHOST_ROUTE, 0x00);
++    mDefaultEe = NfcConfig::getUnsigned(NAME_DEFAULT_ROUTE, 0x00);
++    mDefaultIsoDepRoute =
++        NfcConfig::getUnsigned(NAME_DEFAULT_ISODEP_ROUTE, 0x00);
++  }
++  mIsDirty = true;
++  updateRoutingTable();
++  commitRouting();
++}
++
++bool RoutingManager::isListenARoutedToDh() const {
++  return mForceListenADh && (mDefaultOffHostRoute == NFC_DH_ID);
++}
++
+ /*******************************************************************************
+ **
+ ** Function:        commitRouting
+diff --git a/nci/jni/RoutingManager.h b/nci/jni/RoutingManager.h
+--- a/nci/jni/RoutingManager.h
++++ b/nci/jni/RoutingManager.h
+@@ -54,6 +54,8 @@ class RoutingManager {
+   bool setNfcSecure(bool enable);
+   void onNfccShutdown();
+   int registerJniFunctions(JNIEnv* e);
++  void setListenADhRouting(bool forceDh);
++  bool isListenARoutedToDh() const;
+ 
+  private:
+   RoutingManager();
+@@ -95,6 +97,7 @@ class RoutingManager {
+   int mDefaultSysCodeRoute;
+   uint8_t mDefaultSysCodePowerstate;
+   uint8_t mOffHostAidRoutingPowerState;
++  bool mForceListenADh = false;
+   bool mDeinitializing;
+   bool mEeInfoChanged;
+   bool mReceivedEeInfo;
+diff --git a/nci/src/com/android/nfc/dhimpl/NativeNfcManager.java b/nci/src/com/android/nfc/dhimpl/NativeNfcManager.java
+--- a/nci/src/com/android/nfc/dhimpl/NativeNfcManager.java
++++ b/nci/src/com/android/nfc/dhimpl/NativeNfcManager.java
+@@ -520,4 +520,22 @@ public class NativeNfcManager implements DeviceHost {
+     @Override
+     public native void doSetNfceePowerAndLinkCtrl(boolean enable);
+ 
++    @Override
++    public native void setNciConfig(int paramId, byte[] param, int length, boolean custom);
++
++    private native void doSetListenADhRouting(boolean forceDh);
++
++    @Override
++    public void setListenADhRouting(boolean forceDh) {
++        doSetListenADhRouting(forceDh);
++    }
++
++    private native boolean doIsListenARoutedToDh();
++
++    @Override
++    public boolean isListenARoutedToDh() {
++        return doIsListenARoutedToDh();
++    }
++
+ }
+diff --git a/src/com/android/nfc/DeviceHost.java b/src/com/android/nfc/DeviceHost.java
+--- a/src/com/android/nfc/DeviceHost.java
++++ b/src/com/android/nfc/DeviceHost.java
+@@ -240,4 +240,9 @@ public interface DeviceHost {
+     boolean commitRouting();
+ 
+     void doSetNfceePowerAndLinkCtrl(boolean enable);
++
++    void setNciConfig(int paramId, byte[] param, int length, boolean custom);
++
++    void setListenADhRouting(boolean forceDh);
++
++    boolean isListenARoutedToDh();
+ }
+diff --git a/src/com/android/nfc/ListenAExtensionProvider.java b/src/com/android/nfc/ListenAExtensionProvider.java
+new file mode 100644
+--- /dev/null
++++ b/src/com/android/nfc/ListenAExtensionProvider.java
+@@ -0,0 +1,118 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Access Cards Contributors
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.nfc;
++
++import android.content.ContentProvider;
++import android.content.ContentValues;
++import android.database.Cursor;
++import android.net.Uri;
++import android.os.Bundle;
++
++/**
++ * Privileged synchronous Binder gateway (`content://com.android.nfc.listen_a_ext`)
++ * allowing platform-signed system apps holding `WRITE_SECURE_SETTINGS` to configure
++ * NCI 2.0 Listen-A fixed-UID parameters on Android 14 without modifying `frameworks/base`.
++ */
++public final class ListenAExtensionProvider extends ContentProvider {
++
++    private static final String METHOD_EMULATE_NFC_A = "emulateNfcATag";
++    private static final String METHOD_OVERWRITE_ROUTING = "overwriteRoutingTable";
++    private static final String METHOD_GET_ROUTING_STATUS = "getRoutingStatus";
++
++    private static final String KEY_STATUS = "status";
++    private static final String KEY_FORCE_DH = "forceDh";
++    private static final String KEY_ROUTED_TO_DH = "isRoutedToDh";
++    private static final String KEY_ENABLE = "enable";
++    private static final String KEY_BIT_FRAME_SDD = "bitFrameSdd";
++    private static final String KEY_PLATFORM_CONFIG = "platformConfig";
++    private static final String KEY_SEL_INFO = "selInfo";
++    private static final String KEY_NFCID1 = "nfcid1";
++    private static final String KEY_RATS = "rats";
++    private static final String KEY_HIST_BYTES = "histBytes";
++
++    @Override
++    public boolean onCreate() {
++        return true;
++    }
++
++    @Override
++    public Bundle call(String method, String arg, Bundle extras) {
++        NfcPermissions.enforceAdminPermissions(getContext());
++        final NfcService service = NfcService.getInstance();
++        final Bundle reply = new Bundle();
++        if (service == null || method == null) {
++            reply.putInt(KEY_STATUS, 1);
++            return reply;
++        }
++
++        switch (method) {
++            case METHOD_OVERWRITE_ROUTING: {
++                final boolean forceDh = extras != null && extras.getBoolean(KEY_FORCE_DH, false);
++                final int status = service.overwriteListenARouting(forceDh);
++                reply.putInt(KEY_STATUS, status);
++                return reply;
++            }
++
++            case METHOD_EMULATE_NFC_A: {
++                if (extras == null) {
++                    reply.putInt(KEY_STATUS, 1);
++                    return reply;
++                }
++                final boolean enable = extras.getBoolean(KEY_ENABLE, false);
++                final byte sdd = extras.getByte(KEY_BIT_FRAME_SDD, (byte) 0x04);
++                final byte plat = extras.getByte(KEY_PLATFORM_CONFIG, (byte) 0x00);
++                final byte selInfo = extras.getByte(KEY_SEL_INFO, (byte) 0x20);
++                final byte[] nfcid1 = extras.getByteArray(KEY_NFCID1);
++                final byte rats = extras.getByte(KEY_RATS, (byte) 0x00);
++                final byte[] histBytes = extras.getByteArray(KEY_HIST_BYTES);
++                final int status = service.emulateNfcATagBackport(
++                        enable,
++                        sdd,
++                        plat,
++                        selInfo,
++                        nfcid1 != null ? nfcid1 : new byte[0],
++                        rats,
++                        histBytes);
++                reply.putInt(KEY_STATUS, status);
++                return reply;
++            }
++
++            case METHOD_GET_ROUTING_STATUS: {
++                reply.putInt(KEY_STATUS, 0);
++                reply.putBoolean(KEY_ROUTED_TO_DH, service.isListenARoutedToDh());
++                return reply;
++            }
++
++            default:
++                reply.putInt(KEY_STATUS, 1);
++                return reply;
++        }
++    }
++
++    @Override
++    public Cursor query(Uri u, String[] p, String s, String[] sa, String so) {
++        return null;
++    }
++
++    @Override
++    public String getType(Uri uri) {
++        return null;
++    }
++
++    @Override
++    public Uri insert(Uri uri, ContentValues values) {
++        return null;
++    }
++
++    @Override
++    public int delete(Uri uri, String selection, String[] selectionArgs) {
++        return 0;
++    }
++
++    @Override
++    public int update(Uri uri, ContentValues values, String s, String[] sa) {
++        return 0;
++    }
++}
+diff --git a/src/com/android/nfc/NfcService.java b/src/com/android/nfc/NfcService.java
+--- a/src/com/android/nfc/NfcService.java
++++ b/src/com/android/nfc/NfcService.java
+@@ -2650,6 +2650,88 @@ public class NfcService implements DeviceHostListener {
+         new ApplyRoutingTask().execute();
+     }
+ 
++    public int overwriteListenARouting(boolean forceDh) {
++        NfcPermissions.enforceAdminPermissions(mContext);
++        if (!isNfcEnabled()) {
++            return 2;
++        }
++        synchronized (NfcService.this) {
++            mDeviceHost.setListenADhRouting(forceDh);
++            applyRouting(true);
++        }
++        return 0;
++    }
++
++    public boolean isListenARoutedToDh() {
++        NfcPermissions.enforceAdminPermissions(mContext);
++        if (!isNfcEnabled()) {
++            return false;
++        }
++        return mDeviceHost.isListenARoutedToDh();
++    }
++
++    public int emulateNfcATagBackport(
++            boolean setConfig,
++            byte bitFrameSdd,
++            byte platformConfig,
++            byte selInfo,
++            byte[] nfcid1,
++            byte rats,
++            byte[] histBytes) {
++        NfcPermissions.enforceAdminPermissions(mContext);
++        if (!isNfcEnabled()) {
++            return 2;
++        }
++        byte[] param = new byte[1];
++        synchronized (NfcService.this) {
++            mDeviceHost.disableDiscovery();
++            if (setConfig) {
++                // 0x85 NFCC_CONFIG_CONTROL = 0x00 (lock host custom RF parameters)
++                param[0] = 0x00;
++                mDeviceHost.setNciConfig(0x85, param, param.length, false);
++
++                // 0x30 LA_BIT_FRAME_SDD
++                param[0] = bitFrameSdd;
++                mDeviceHost.setNciConfig(0x30, param, param.length, true);
++
++                // 0x31 LA_PLATFORM_CONFIG
++                param[0] = platformConfig;
++                mDeviceHost.setNciConfig(0x31, param, param.length, true);
++
++                // 0x32 LA_SEL_INFO
++                param[0] = selInfo;
++                mDeviceHost.setNciConfig(0x32, param, param.length, true);
++
++                // 0x33 LA_NFCID1 (4 / 7 / 10 bytes fixed UID)
++                byte[] safeUid = (nfcid1 != null) ? nfcid1 : new byte[0];
++                mDeviceHost.setNciConfig(0x33, safeUid, safeUid.length, true);
++
++                // 0x58 LI_A_RATS_TB1
++                param[0] = rats;
++                mDeviceHost.setNciConfig(0x58, param, param.length, true);
++
++                // 0x59 LI_A_HIST_BY
++                if (histBytes != null) {
++                    mDeviceHost.setNciConfig(0x59, histBytes, histBytes.length, true);
++                }
++            } else {
++                // Reset NFCC_CONFIG_CONTROL = 0x01 and restore dynamic RID
++                param[0] = 0x01;
++                mDeviceHost.setNciConfig(0x85, param, param.length, false);
++
++                byte[] empty = new byte[0];
++                mDeviceHost.setNciConfig(0x33, empty, 0, false);
++
++                param[0] = 0x00;
++                mDeviceHost.setNciConfig(0x58, param, param.length, false);
++
++                mDeviceHost.setNciConfig(0x59, empty, 0, false);
++            }
++            applyRouting(true);
++        }
++        return 0;
++    }
++
+     /** Apply routing task */
+     class ApplyRoutingTask extends AsyncTask<Integer, Void, Void> {
+-- 
+2.43.0
