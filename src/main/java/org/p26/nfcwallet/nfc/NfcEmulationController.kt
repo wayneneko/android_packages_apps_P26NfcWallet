@@ -31,6 +31,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -68,6 +69,9 @@ class NfcEmulationController private constructor(
         Thread(runnable, "P26NfcOemCallback").apply { isDaemon = true }
     }
     private val callbackRegistered = AtomicBoolean(false)
+    @Volatile
+    private var uiForegroundActive: Boolean = false
+    private val callbackLock = Any()
     private val lastTapAtMs = AtomicLong(0L)
 
     @Volatile
@@ -273,7 +277,6 @@ class NfcEmulationController private constructor(
 
     init {
         controllerScope.launch {
-            NfcAdapter.getDefaultAdapter(appContext)?.let { ensureOemCallbackRegistered(it) }
             combine(
                 repository.cardsFlow,
                 repository.activeCardIdFlow,
@@ -282,6 +285,50 @@ class NfcEmulationController private constructor(
                 Triple(cards, activeId, paused)
             }.collect {
                 syncInternal(force = false)
+            }
+        }
+    }
+
+    /**
+     * Scopes [NfcOemExtension.Callback] strictly to active [org.p26.nfcwallet.ui.WalletMainActivity]
+     * foreground visibility.
+     *
+     * CRITICAL: `NfcService` attaches an `IBinder.DeathRecipient` (`mOemExtensionCbDeathRecipient`)
+     * to any registered `INfcOemExtensionCallback` and invokes `restartStack()` if that client
+     * process dies while still registered — rebooting `ST21NFC` and wiping `LA_NFCID1` (`0x33`).
+     * Unregistering synchronously in `Activity.onPause()` unlinks that death recipient before the
+     * app can be swiped away from Recents / Active Frames or killed by LMK, allowing `ST21NFC` to
+     * keep emulating the door card in hardware at 0 MB app RAM even after the app is killed.
+     */
+    fun setUiForegroundActive(active: Boolean) {
+        uiForegroundActive = active
+        val adapter = NfcAdapter.getDefaultAdapter(appContext) ?: return
+        if (active) {
+            if (adapter.isEnabled) {
+                registerOemCallbackIfForeground(adapter)
+            }
+        } else {
+            unregisterOemCallbackNow(adapter)
+        }
+    }
+
+    /**
+     * Checks `NfcOemExtension.getRoutingStatus()` when woken in background (e.g. Quick Settings)
+     * to detect if `NfcService` restarted while this process was dead, re-applying the active card
+     * only when needed.
+     */
+    fun ensureSyncedWithNfcStack(): Job {
+        return controllerScope.launch {
+            val adapter = NfcAdapter.getDefaultAdapter(appContext) ?: return@launch
+            if (!adapter.isEnabled) return@launch
+            val paused = repository.isPausedForPayment()
+            val activeCard = repository.getActiveCard()
+            if (!paused && activeCard != null) {
+                val needsHardwareRestore = lastAppliedTarget == null || !isHardwareRoutedToDh(adapter)
+                if (needsHardwareRestore) {
+                    Log.i(TAG, "Detected unapplied or reset NFC routing; restoring active door card ${activeCard.id}")
+                    syncInternal(force = true)
+                }
             }
         }
     }
@@ -398,7 +445,7 @@ class NfcEmulationController private constructor(
         }
     }
 
-    private fun syncInternal(force: Boolean) {
+    private suspend fun syncInternal(force: Boolean) {
         val paused = repository.isPausedForPayment()
         val cards = repository.getCards()
         val activeCard = if (cards.isEmpty()) null else repository.getActiveCard()
@@ -418,7 +465,11 @@ class NfcEmulationController private constructor(
             return
         }
 
-        ensureOemCallbackRegistered(adapter)
+        if (uiForegroundActive && adapter.isEnabled) {
+            registerOemCallbackIfForeground(adapter)
+        } else if (!adapter.isEnabled) {
+            callbackRegistered.set(false)
+        }
 
         if (!adapter.isEnabled) {
             lastAppliedTarget = null
@@ -434,7 +485,8 @@ class NfcEmulationController private constructor(
         }
 
         val desiredTarget = AppliedHardwareTarget.from(paused, activeCard)
-        if (!force && _statusFlow.value.lastAppliedOk && desiredTarget == lastAppliedTarget) {
+        val stackStillRouted = paused || activeCard == null || isHardwareRoutedToDh(adapter)
+        if (!force && _statusFlow.value.lastAppliedOk && desiredTarget == lastAppliedTarget && stackStillRouted) {
             // Card metadata (e.g. name, skin, or tap counter) may have changed without altering RF parameters.
             _statusFlow.value = _statusFlow.value.copy(
                 activeCardId = activeCard?.id,
@@ -507,7 +559,7 @@ class NfcEmulationController private constructor(
         }
     }
 
-    private fun applyCardEmulation(
+    private suspend fun applyCardEmulation(
         adapter: NfcAdapter,
         card: DoorCard,
     ): Pair<Boolean, String> {
@@ -525,7 +577,7 @@ class NfcEmulationController private constructor(
             return false to localizedText("NFC 扩展不可用", "NFC OEM extension unavailable")
         }
 
-        try {
+        val overwriteDhRouting = {
             oemExt.overwriteRoutingTable(
                 CardEmulation.PROTOCOL_AND_TECHNOLOGY_ROUTE_DH,
                 CardEmulation.PROTOCOL_AND_TECHNOLOGY_ROUTE_DH,
@@ -533,8 +585,18 @@ class NfcEmulationController private constructor(
                 CardEmulation.PROTOCOL_AND_TECHNOLOGY_ROUTE_DH,
                 CardEmulation.PROTOCOL_AND_TECHNOLOGY_ROUTE_UNSET,
             )
-        } catch (e: Exception) {
-            Log.w(TAG, "overwriteRoutingTable(DH) deferred or rejected: ${e.message}")
+        }
+        try {
+            overwriteDhRouting()
+        } catch (firstErr: Exception) {
+            // During NFC stack enablement, adapter.isEnabled flips to STATE_ON ~150-250ms before
+            // RegisteredAidCache.onNfcEnabled() finishes. Wait briefly and retry once.
+            delay(350L)
+            try {
+                overwriteDhRouting()
+            } catch (retryErr: Exception) {
+                Log.w(TAG, "overwriteRoutingTable(DH) deferred or rejected: ${retryErr.message ?: firstErr.message}")
+            }
         }
 
         var usedFallbackSelInfo = false
@@ -630,13 +692,35 @@ class NfcEmulationController private constructor(
         return status == NfcOemExtension.EMULATE_NFC_A_TAG_STATUS_OK
     }
 
-    private fun ensureOemCallbackRegistered(adapter: NfcAdapter) {
-        if (!callbackRegistered.compareAndSet(false, true)) return
-        runCatching {
-            adapter.nfcOemExtension.registerCallback(callbackExecutor, oemCallback)
-        }.onFailure { e ->
-            callbackRegistered.set(false)
-            Log.w(TAG, "Deferred NfcOemExtension.registerCallback: ${e.message}")
+    private fun isHardwareRoutedToDh(adapter: NfcAdapter): Boolean {
+        return runCatching {
+            val routing = adapter.nfcOemExtension.routingStatus
+            routing.defaultOffHostRoute == CardEmulation.PROTOCOL_AND_TECHNOLOGY_ROUTE_DH
+        }.getOrDefault(true)
+    }
+
+    private fun registerOemCallbackIfForeground(adapter: NfcAdapter) {
+        synchronized(callbackLock) {
+            if (!uiForegroundActive || callbackRegistered.get()) return
+            runCatching {
+                adapter.nfcOemExtension.registerCallback(callbackExecutor, oemCallback)
+                callbackRegistered.set(true)
+            }.onFailure { e ->
+                callbackRegistered.set(false)
+                Log.w(TAG, "Deferred NfcOemExtension.registerCallback: ${e.message}")
+            }
+        }
+    }
+
+    private fun unregisterOemCallbackNow(adapter: NfcAdapter) {
+        synchronized(callbackLock) {
+            if (!callbackRegistered.getAndSet(false)) return
+            runCatching {
+                adapter.nfcOemExtension.unregisterCallback(oemCallback)
+                Log.d(TAG, "Unregistered NfcOemExtension.Callback (unlinked binder death reset)")
+            }.onFailure { e ->
+                Log.d(TAG, "NfcOemExtension.unregisterCallback skipped: ${e.message}")
+            }
         }
     }
 

@@ -118,6 +118,7 @@ class WalletMainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        controller.setUiForegroundActive(true)
         // Re-sync NFC status whenever returning from system settings or screen lock
         if (!hasOpenDialog()) {
             lifecycleScope.launch {
@@ -128,7 +129,20 @@ class WalletMainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        // Unregister OEM callback synchronously before leaving foreground so swiping/killing
+        // the app from Recents / Active Frames never triggers NfcService.restartStack().
+        controller.setUiForegroundActive(false)
+        super.onPause()
+    }
+
+    override fun onStop() {
+        controller.setUiForegroundActive(false)
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        controller.setUiForegroundActive(false)
         mainHandler.removeCallbacks(clearStickyAltRunnable)
         mainHandler.removeCallbacks(hideFeedbackRunnable)
         activeDeleteAlertDialog?.dismiss()

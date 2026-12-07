@@ -100,6 +100,7 @@ class ScanCardDialogFragment : DialogFragment() {
 
     private var isDiagnosticOnlyMode = false
     private var isManualMode = false
+    private var readerModeEnabled = false
     private var latestScanResult: ScanDiagnosisResult? = null
     private var assignedSlot: Int = 1
     private var selectedCategory: CardCategory = CardCategory.OFFICE
@@ -218,21 +219,34 @@ class ScanCardDialogFragment : DialogFragment() {
         val extras = Bundle().apply {
             putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 250)
         }
-        adapter?.enableReaderMode(requireActivity(), readerCallback, flags, extras)
+        if (adapter != null && adapter.isEnabled) {
+            adapter.enableReaderMode(requireActivity(), readerCallback, flags, extras)
+            readerModeEnabled = true
+        }
     }
 
     override fun onPause() {
-        activity?.let { act ->
-            nfcAdapter?.disableReaderMode(act)
-        }
+        disableReaderModeNow()
         super.onPause()
     }
 
+    private fun disableReaderModeNow() {
+        if (!readerModeEnabled) return
+        readerModeEnabled = false
+        activity?.let { act ->
+            runCatching { nfcAdapter?.disableReaderMode(act) }
+        }
+    }
+
     override fun onDismiss(dialog: DialogInterface) {
+        disableReaderModeNow()
         super.onDismiss(dialog)
         val appController = controller
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            runCatching { appController.syncFromRepository() }
+            // Allow NativeNfcManager's 0x85=0x01 reader-mode teardown to finish before
+            // force-locking 0x85=0x00 and custom LA_NFCID1 (0x33).
+            kotlinx.coroutines.delay(160L)
+            runCatching { appController.syncFromRepository(force = true) }
         }
     }
 
@@ -663,10 +677,13 @@ class ScanCardDialogFragment : DialogFragment() {
         }
 
         btnSaveCard.isEnabled = false
+        // Exit ReaderMode FIRST so NativeNfcManager's 0x85=0x01 teardown runs BEFORE locking 0x85=0x00.
+        disableReaderModeNow()
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
+                kotlinx.coroutines.delay(160L)
                 repository.insertOrUpdateCard(cardToSave, true)
-                controller.syncFromRepository()
+                controller.syncFromRepository(force = true).join()
             }
             if (isAdded) {
                 dismissAllowingStateLoss()

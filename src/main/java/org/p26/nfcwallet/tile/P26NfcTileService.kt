@@ -6,7 +6,10 @@
 package org.p26.nfcwallet.tile
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.drawable.Icon
 import android.nfc.NfcAdapter
 import android.os.VibrationEffect
@@ -25,14 +28,68 @@ import org.p26.nfcwallet.nfc.NfcEmulationController
  */
 class P26NfcTileService : TileService() {
 
+    private var stateReceiverRegistered = false
+
+    private val nfcAdapterStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != NfcAdapter.ACTION_ADAPTER_STATE_CHANGED) return
+            val state = intent.getIntExtra(NfcAdapter.EXTRA_ADAPTER_STATE, NfcAdapter.STATE_OFF)
+            val dpContext = if (isDeviceProtectedStorage) this@P26NfcTileService else createDeviceProtectedStorageContext()
+            val controller = NfcEmulationController.getInstance(dpContext)
+            if (state == NfcAdapter.STATE_ON) {
+                controller.syncFromRepository(force = true)
+            } else if (state == NfcAdapter.STATE_OFF || state == NfcAdapter.STATE_TURNING_OFF) {
+                controller.onAdapterStateChanged(state)
+            }
+            updateTileFromState()
+        }
+    }
+
     override fun onTileAdded() {
         super.onTileAdded()
+        val dpContext = if (isDeviceProtectedStorage) this else createDeviceProtectedStorageContext()
+        NfcEmulationController.getInstance(dpContext).ensureSyncedWithNfcStack()
         updateTileFromState()
     }
 
     override fun onStartListening() {
         super.onStartListening()
+        registerDynamicNfcReceiver()
+        val dpContext = if (isDeviceProtectedStorage) this else createDeviceProtectedStorageContext()
+        NfcEmulationController.getInstance(dpContext).ensureSyncedWithNfcStack()
         updateTileFromState()
+    }
+
+    override fun onStopListening() {
+        unregisterDynamicNfcReceiver()
+        super.onStopListening()
+    }
+
+    override fun onDestroy() {
+        unregisterDynamicNfcReceiver()
+        super.onDestroy()
+    }
+
+    private fun registerDynamicNfcReceiver() {
+        if (stateReceiverRegistered) return
+        runCatching {
+            registerReceiver(
+                nfcAdapterStateReceiver,
+                IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED),
+                Context.RECEIVER_EXPORTED,
+            )
+            stateReceiverRegistered = true
+        }.onFailure { e ->
+            Log.d(TAG, "Dynamic NFC receiver registration skipped: ${e.message}")
+        }
+    }
+
+    private fun unregisterDynamicNfcReceiver() {
+        if (!stateReceiverRegistered) return
+        stateReceiverRegistered = false
+        runCatching {
+            unregisterReceiver(nfcAdapterStateReceiver)
+        }
     }
 
     override fun onClick() {

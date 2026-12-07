@@ -87,6 +87,9 @@ flowchart LR
 2. **严禁阻塞 `NfcService` 看门狗**：
    - 注册 `NfcOemExtension.Callback` 监听 `onRfFieldDetected` 与 `onCardEmulationActivated(true)` 以触发 `VibrationEffect.createPredefined(EFFECT_CLICK)` 清脆震动、记录刷卡日志及驱动卡面脉冲波纹。
    - 所有带 `Consumer<Boolean>` 返回值的同步拦截回调（如 `onTagDispatch`、`onRoutingChanged`、`onHceEventReceived` 等）**必须在毫秒级立即调用 `isSkipped.accept(false)`**，绝不在回调线程内做耗时 I/O，避免触发 `NfcService` 2000ms 超时看门狗。
+3. **前台作用域注册回调（防杀后台触发 `NfcService.restartStack()`）**：
+   - AOSP `NfcService.registerOemExtensionCallback` 会对客户端 Binder 挂载 `mOemExtensionCbDeathRecipient`（`linkToDeath`）；若进程在仍持有回调时被最近任务划掉或系统强杀，死亡通知会立即调用 `NfcService.restartStack()` 重启整个 NFC 协议栈，将已固化在 `ST21NFC` 芯片 RAM 内的固定门禁 `LA_NFCID1` 冲刷回随机 `08:XX:XX:XX`。
+   - 因此 `NfcOemExtension.Callback` **严格限定在 `WalletMainActivity` 前台可见期间（`onResume` -> `onPause`）注册**；退至后台或锁屏时同步调用 `unregisterCallback` 解除 `linkToDeath`。杀掉后台后应用进程 0 MB 驻留，`ST21NFC` 芯片与 `com.android.nfc` 继续保持固定门禁模拟不中断；开机（`LOCKED_BOOT_COMPLETED` / `BOOT_COMPLETED` / `USER_UNLOCKED`）、读卡弹窗关闭及下拉磁贴检测到 NFC 重开时均自动校验 `routingStatus.defaultOffHostRoute == ROUTE_DH` 并幂等自愈重挂。
 
 ---
 
@@ -181,9 +184,12 @@ m P26NfcWalletHostTests
 # 首次新增 privapp-permissions 白名单或修改 AndroidManifest 组件时，带 --reboot 推送
 .agents/skills/p26-build-sync/scripts/p26-fast-dev.sh push P26NfcWallet -p system_ext --reboot
 
-# 后续纯 UI / 业务逻辑迭代，免重启极速热更
+# 后续纯 UI / 业务逻辑迭代：
+# - userdebug 固件：通过 p26-dev 免重启推送
 .agents/skills/p26-build-sync/scripts/p26-fast-dev.sh push P26NfcWallet -p system_ext --no-reboot
 adb shell am force-stop org.p26.nfcwallet
+# - user 正式版固件（相同 platform 签名）：无需 Root 或重刷 OTA，直接覆盖升级特权应用
+adb install -r out/target/product/P26/system_ext/priv-app/P26NfcWallet/P26NfcWallet.apk
 
 # 实时观察 ST21NFC HAL、NfcService 与卡包日志
 adb logcat -s StNfcHal com.android.nfc NfcService P26NfcWallet
