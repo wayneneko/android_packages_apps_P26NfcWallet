@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Zinwa P26 Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Keep exact Kotlin source file & line numbers for readable logcat stack traces
+-keepattributes SourceFile,LineNumberTable
+
+# Keep XML-inflated inner custom dialog container constructors
+-keep class org.p26.nfcwallet.ui.CardUiPalette$BoundedDialogLinearLayout {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+# Keep WalletMainActivity referenced dynamically by P26NfcTileService
+-keep class org.p26.nfcwallet.ui.WalletMainActivity {
+    public <init>();
+}
+
+-dontwarn kotlinx.coroutines.**
